@@ -1,27 +1,38 @@
-
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Grandmaster Chess</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // chess.com-inspired palette: warm dark greys + signature green
+        tailwind.config = {
+            theme: { extend: { colors: {
+                slate: { 50:'#fafaf9', 100:'#efeeed', 200:'#dedddb', 300:'#c3c2bf', 400:'#a3a29f', 500:'#7d7c79', 600:'#5f5d5a', 700:'#4b4947', 800:'#3a3835', 900:'#262421', 950:'#1f1e1b' },
+                emerald: { 300:'#bddf8e', 400:'#a3d160', 500:'#81b64c', 600:'#6a9a3e', 700:'#45753c', 900:'#2f4f2a' }
+            } } }
+        };
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-dark: #0f172a;
-            --panel-bg: #1e293b;
-            --board-light: #e2e8f0;
-            --board-dark: #475569;
-            --highlight-select: rgba(250, 204, 21, 0.55);
-            --highlight-last: rgba(56, 189, 248, 0.35);
-            --highlight-check: radial-gradient(circle, rgba(239, 68, 68, 0.85) 0%, rgba(220, 38, 38, 0.4) 60%, transparent 75%);
+            --bg-dark: #302e2b;
+            --panel-bg: #262421;
+            --board-light: #ebecd0;
+            --board-dark: #739552;
+            --cc-green: #81b64c;
+            --cc-green-hover: #a3d160;
+            --cc-green-shadow: #45753c;
+            --highlight-select: rgba(255, 255, 0, 0.5);
+            --highlight-last: rgba(255, 255, 0, 0.5);
+            --highlight-check: radial-gradient(ellipse at center, rgb(255, 0, 0) 0%, rgb(231, 0, 0) 25%, rgba(169, 0, 0, 0) 89%, rgba(158, 0, 0, 0) 100%);
         }
 
         body {
             font-family: 'Inter', sans-serif;
             background-color: var(--bg-dark);
-            color: #f8fafc;
+            color: #ffffff;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
         }
@@ -30,25 +41,26 @@
             font-family: 'JetBrains Mono', monospace;
         }
 
-        /* Chess clocks */
-        .game-clock {
-            min-width: 4.6rem;
-            text-align: center;
+        /* Chess clocks (chess.com style) */
+        div.game-clock {
+            min-width: 5.6rem;
+            text-align: right;
             font-variant-numeric: tabular-nums;
-            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+            background-color: #262421;
+            color: #a3a29f;
+            border: 0;
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
         .game-clock.clock-active {
-            background-color: #064e3b;
-            border-color: rgba(52, 211, 153, 0.8);
-            color: #ecfdf5;
-            box-shadow: 0 0 10px rgba(52, 211, 153, 0.35);
+            background-color: #ffffff;
+            color: #262421;
         }
         .game-clock.clock-low {
-            color: #fecaca;
-            border-color: rgba(239, 68, 68, 0.8);
+            color: #e5675f;
         }
         .game-clock.clock-active.clock-low {
-            background-color: #7f1d1d;
+            background-color: #c33a33;
+            color: #ffffff;
             animation: pulseCheck 1s infinite;
         }
 
@@ -66,7 +78,7 @@
             min-width: 280px;
             min-height: 280px;
             aspect-ratio: 1 / 1;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25), 0 10px 30px rgba(0, 0, 0, 0.4);
         }
 
         @media (max-width: 1023px) {
@@ -104,11 +116,11 @@
         }
 
         .square.light {
-            background-color: #cbd5e1;
+            background-color: #ebecd0;
         }
 
         .square.dark {
-            background-color: #475569;
+            background-color: #739552;
         }
 
         /* Highlights */
@@ -147,30 +159,30 @@
             width: 28%;
             height: 28%;
             border-radius: 50%;
-            background-color: rgba(15, 23, 42, 0.32);
+            background-color: rgba(0, 0, 0, 0.14);
             pointer-events: none;
             z-index: 10;
             transition: transform 0.12s ease;
         }
 
         .square:hover .move-dot {
-            transform: scale(1.2);
-            background-color: rgba(15, 23, 42, 0.5);
+            transform: scale(1.25);
+            background-color: rgba(0, 0, 0, 0.24);
         }
 
         .capture-ring {
             position: absolute;
-            inset: 8%;
+            inset: 2%;
             border-radius: 50%;
-            border: 4px solid rgba(15, 23, 42, 0.35);
+            border: clamp(5px, 0.7vw, 8px) solid rgba(0, 0, 0, 0.14);
             pointer-events: none;
             z-index: 10;
             transition: transform 0.12s ease;
         }
 
         .square:hover .capture-ring {
-            transform: scale(1.06);
-            border-color: rgba(239, 68, 68, 0.7);
+            transform: scale(1.04);
+            border-color: rgba(0, 0, 0, 0.26);
         }
 
         /* Castling Move Indicators */
@@ -178,8 +190,8 @@
             position: absolute;
             inset: 10%;
             border-radius: 50%;
-            border: 3.5px dashed rgba(16, 185, 129, 0.9);
-            background-color: rgba(16, 185, 129, 0.16);
+            border: 3.5px dashed rgba(38, 36, 33, 0.75);
+            background-color: rgba(38, 36, 33, 0.12);
             pointer-events: none;
             z-index: 10;
             display: flex;
@@ -190,7 +202,7 @@
 
         .square:hover .castle-ring {
             transform: scale(1.08);
-            background-color: rgba(16, 185, 129, 0.3);
+            background-color: rgba(38, 36, 33, 0.24);
         }
 
         .castle-badge {
@@ -203,9 +215,9 @@
             font-weight: 700;
             padding: 1px 4px;
             border-radius: 4px;
-            background-color: rgba(6, 78, 59, 0.92);
-            color: #6ee7b7;
-            border: 1px solid rgba(52, 211, 153, 0.6);
+            background-color: rgba(38, 36, 33, 0.95);
+            color: #a3d160;
+            border: 1px solid rgba(129, 182, 76, 0.7);
             pointer-events: none;
             z-index: 12;
             white-space: nowrap;
@@ -225,11 +237,11 @@
 
         /* Piece Styling */
         .piece {
-            width: 88%;
-            height: 88%;
+            width: 96%;
+            height: 96%;
             z-index: 5;
             pointer-events: none;
-            filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.45));
+            filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.28));
             transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
             display: flex;
             align-items: center;
@@ -261,6 +273,50 @@
                 filter: drop-shadow(0 0 12px rgba(250, 204, 21, 1)) drop-shadow(0 0 20px rgba(192, 132, 252, 0.95));
             }
         }
+
+        /* I HATE CHESS */
+        .hate-overlay {
+            position: fixed; inset: 0; z-index: 85; overflow: hidden; touch-action: none;
+            display: flex; align-items: center; justify-content: center;
+            background: radial-gradient(circle at 50% 50%, rgba(30, 27, 75, 0.95), rgba(2, 6, 23, 0.98));
+            animation: rookFadeIn 0.35s ease-out forwards;
+        }
+        .hate-card {
+            background: #0f172a; border: 2px solid rgba(250, 204, 21, 0.8); border-radius: 22px;
+            padding: 1.6rem 1.8rem; text-align: center; box-shadow: 0 0 40px rgba(250, 204, 21, 0.35);
+            max-width: 92vw;
+        }
+        .hate-q { font-family: 'JetBrains Mono', monospace; font-weight: 900; font-size: clamp(1.3rem, 5vw, 2.2rem); color: #fde68a; margin-bottom: 1.2rem; }
+        .hate-btns { display: flex; gap: 1rem; justify-content: center; align-items: center; }
+        .hate-btn { padding: 0.6rem 1.8rem; border-radius: 12px; font-weight: 800; font-size: 1.1rem; color: #fff; cursor: pointer; border: 2px solid rgba(255,255,255,0.35); }
+        .hate-yes { background: #059669; }
+        .hate-no { background: #e11d48; z-index: 2; transition: left 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.25), top 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.25); }
+        .hate-stage { position: relative; text-align: center; animation: hatePop 0.55s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+        .hate-photo { display: block; max-width: min(86vw, 560px); max-height: 64vh; border-radius: 14px; border: 3px solid rgba(250, 204, 21, 0.85); box-shadow: 0 0 40px rgba(250, 204, 21, 0.5); }
+        .hate-bubble {
+            margin-top: 1rem; display: inline-block; padding: 0.5rem 1.4rem; border-radius: 9999px; background: #fff; color: #0f172a;
+            font-family: 'JetBrains Mono', monospace; font-weight: 900; font-size: clamp(1.3rem, 5vw, 2.4rem);
+            opacity: 0; transform: scale(0.4);
+        }
+        .hate-bubble.show { opacity: 1; transform: scale(1); transition: all 0.35s cubic-bezier(0.2, 1.6, 0.4, 1); }
+        .hate-overlay.shaking { animation: rookFadeIn 0.2s forwards, hateShake 0.2s infinite; }
+        @keyframes hateShake {
+            0% { transform: translate(0, 0); }
+            25% { transform: translate(-1.5px, 1px); }
+            50% { transform: translate(1.5px, -1px); }
+            75% { transform: translate(-1px, -1.5px); }
+            100% { transform: translate(1px, 1.5px); }
+        }
+        .hate-anim-layer { position: absolute; inset: 0; z-index: 30; pointer-events: auto; }
+        .hate-hide-pieces .piece { visibility: hidden; }
+        .hate-ghost {
+            position: absolute; left: 0; top: 0; width: 12.5%; height: 12.5%;
+            display: flex; align-items: center; justify-content: center; will-change: transform;
+            transition: transform var(--d, 380ms) cubic-bezier(0.45, 0, 0.2, 1), opacity 0.25s;
+        }
+        .hate-ghost > div { width: 96%; height: 96%; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.28)); }
+        .hate-ghost svg { width: 100%; height: 100%; }
+        @keyframes hatePop { from { transform: scale(0.2) rotate(-8deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
 
         /* THE ROOOOOOK!!!! */
         .rook-overlay {
@@ -403,24 +459,21 @@
 
         /* Main menu */
         #main-menu {
-            background:
-                radial-gradient(ellipse at 50% 0%, rgba(245, 158, 11, 0.14) 0%, rgba(2, 6, 23, 0) 60%),
-                repeating-conic-gradient(rgba(148, 163, 184, 0.05) 0% 25%, rgba(2, 6, 23, 0) 0% 50%) 0 0 / 96px 96px,
-                #020617;
+            background: #302e2b;
         }
         .menu-card {
             transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
         }
         .menu-card:hover { transform: translateY(-2px); }
         .menu-card.is-selected {
-            border-color: #f59e0b;
-            background-color: rgba(245, 158, 11, 0.12);
-            box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.6), 0 10px 28px rgba(245, 158, 11, 0.16);
+            border-color: #81b64c;
+            background-color: #2f3a27;
+            box-shadow: 0 0 0 1px rgba(129, 182, 76, 0.7);
         }
         .menu-chip.is-selected {
-            background-color: #f59e0b;
-            border-color: #fbbf24;
-            color: #0f172a;
+            background-color: #81b64c;
+            border-color: #a3d160;
+            color: #ffffff;
             font-weight: 700;
         }
 
@@ -593,8 +646,8 @@
         /* Rank and File Labels */
         .coord-label {
             position: absolute;
-            font-size: clamp(0.65rem, 1.1vw, 0.82rem);
-            font-weight: 700;
+            font-size: clamp(0.65rem, 1.1vw, 0.85rem);
+            font-weight: 800;
             line-height: 1;
             pointer-events: none;
             z-index: 2;
@@ -610,23 +663,23 @@
             right: 5px;
         }
 
-        .light .coord-label { color: #475569; }
-        .dark .coord-label { color: #cbd5e1; }
+        .light .coord-label { color: #739552; }
+        .dark .coord-label { color: #ebecd0; }
 
         /* Custom Scrollbar for Move History */
         .custom-scroll::-webkit-scrollbar {
             width: 6px;
         }
         .custom-scroll::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.4);
+            background: #262421;
             border-radius: 4px;
         }
         .custom-scroll::-webkit-scrollbar-thumb {
-            background: #475569;
+            background: #4b4947;
             border-radius: 4px;
         }
         .custom-scroll::-webkit-scrollbar-thumb:hover {
-            background: #64748b;
+            background: #5f5d5a;
         }
 
         /* Button Tactile Effects */
@@ -635,6 +688,17 @@
         }
         .btn-game:active:not(:disabled) {
             transform: translateY(1px);
+        }
+        .btn-chess-green {
+            background-color: var(--cc-green);
+            color: #ffffff;
+            box-shadow: 0 4px 0 var(--cc-green-shadow);
+            text-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+        }
+        .btn-chess-green:hover:not(:disabled) { background-color: var(--cc-green-hover); }
+        .btn-chess-green:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 var(--cc-green-shadow);
         }
 
         /* ========================================================================
@@ -745,12 +809,12 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-between px-2 py-2 sm:px-4 sm:py-2.5 bg-slate-950 text-slate-100">
+<body class="min-h-screen flex flex-col items-center justify-between px-2 py-2 sm:px-4 sm:py-2.5 bg-[#302e2b] text-slate-100">
 
     <!-- Top Navigation / Header -->
     <header class="w-full max-w-[1360px] flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
         <div id="brand-secret-trigger" class="flex items-center gap-2.5 cursor-pointer group" title="Grandmaster Chess">
-            <div id="brand-icon-box" class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20 text-slate-950 font-bold text-lg transition-transform group-active:scale-90">
+            <div id="brand-icon-box" class="w-8 h-8 rounded-xl bg-[#81b64c] flex items-center justify-center shadow-lg shadow-black/30 text-white font-bold text-lg transition-transform group-active:scale-90">
                 ♞
             </div>
             <div>
@@ -777,7 +841,7 @@
                 <span>↩</span>
                 <span class="hidden sm:inline">Undo</span>
             </button>
-            <button id="btn-new-game" class="btn-game px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-semibold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 flex items-center gap-1">
+            <button id="btn-new-game" class="btn-game px-3 py-1.5 rounded-xl btn-chess-green font-semibold text-xs sm:text-sm flex items-center gap-1">
                 <span>＋</span>
                 <span>New Game</span>
             </button>
@@ -791,14 +855,14 @@
         <div class="w-full lg:w-auto flex flex-col items-center justify-center gap-2">
 
             <!-- Top Player Bar (Opponent / Black by default) -->
-            <div id="top-player-bar" class="player-bar-width flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-1.5 shadow-md">
+            <div id="top-player-bar" class="player-bar-width flex items-center justify-between px-0.5 py-0.5">
                 <div class="flex items-center gap-2.5">
-                    <div id="top-avatar" class="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-sm">
+                    <div id="top-avatar" class="w-10 h-10 rounded bg-slate-700 flex items-center justify-center text-2xl">
                         ♚
                     </div>
                     <div class="flex items-center gap-3">
                         <div class="flex items-center gap-2">
-                            <span id="top-name" class="text-xs sm:text-sm font-semibold text-slate-200">Stockfish Lite (Medium)</span>
+                            <span id="top-name" class="text-sm font-bold text-white">Stockfish Lite (Medium)</span>
                             <span id="top-thinking" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 animate-pulse">Thinking...</span>
                         </div>
                         <div id="top-captured" class="flex items-center gap-0.5 h-5 text-xs text-slate-400"></div>
@@ -806,14 +870,14 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <span id="top-advantage" class="text-xs font-bold text-emerald-400 mono"></span>
-                    <div id="top-clock" class="game-clock hidden mono text-sm sm:text-lg font-bold px-3 py-0.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-300">
+                    <div id="top-clock" class="game-clock hidden mono text-lg sm:text-2xl font-bold px-3 py-1 rounded">
                         10:00
                     </div>
                 </div>
             </div>
 
             <!-- 8x8 Chessboard Container -->
-            <div id="board-wrapper" class="board-wrapper rounded-xl overflow-hidden border-4 border-slate-800 relative">
+            <div id="board-wrapper" class="board-wrapper rounded-[3px] overflow-hidden relative">
                 <div id="chessboard" class="chess-grid"></div>
 
                 <!-- Gauntlet Square Placement HUD Banner -->
@@ -850,6 +914,13 @@
                     </div>
                 </div>
 
+                <!-- Move Everything HUD -->
+                <div id="moveall-hud" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-950/92 border border-sky-400/80 shadow-lg backdrop-blur-sm whitespace-nowrap">
+                    <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
+                    <span class="mono text-[11px] font-bold tracking-wider text-sky-200">MOVE EVERYTHING • ANY PIECE, ANY SQUARE</span>
+                    <button id="btn-moveall-off" type="button" class="ml-1 px-2 py-0.5 rounded-full bg-rose-500/30 hover:bg-rose-500/50 border border-rose-400/60 text-rose-200 mono text-[10px] font-bold transition-colors">✕ Off</button>
+                </div>
+
                 <!-- Ballistics & Cosmic Snap FX Canvas -->
                 <canvas id="sniper-fx-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-40"></canvas>
 
@@ -872,7 +943,7 @@
                             <button id="btn-review-board" class="btn-game px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-medium text-slate-200">
                                 Inspect Board
                             </button>
-                            <button id="btn-play-again" class="btn-game px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm shadow-lg shadow-emerald-500/20">
+                            <button id="btn-play-again" class="btn-game px-4 py-2 rounded-xl btn-chess-green font-bold text-sm">
                                 Play Again
                             </button>
                         </div>
@@ -881,21 +952,21 @@
             </div>
 
             <!-- Bottom Player Bar (User / White by default) -->
-            <div id="bottom-player-bar" class="player-bar-width flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-1.5 shadow-md">
+            <div id="bottom-player-bar" class="player-bar-width flex items-center justify-between px-0.5 py-0.5">
                 <div class="flex items-center gap-2.5">
-                    <div id="bottom-avatar" class="w-7 h-7 rounded-lg bg-slate-200 text-slate-900 flex items-center justify-center text-sm font-bold">
+                    <div id="bottom-avatar" class="w-10 h-10 rounded bg-slate-200 text-slate-900 flex items-center justify-center text-2xl font-bold">
                         ♔
                     </div>
                     <div class="flex items-center gap-3">
                         <div class="flex items-center gap-2">
-                            <span id="bottom-name" class="text-xs sm:text-sm font-semibold text-slate-200">You (White)</span>
+                            <span id="bottom-name" class="text-sm font-bold text-white">You (White)</span>
                         </div>
                         <div id="bottom-captured" class="flex items-center gap-0.5 h-5 text-xs text-slate-400"></div>
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
                     <span id="bottom-advantage" class="text-xs font-bold text-emerald-400 mono"></span>
-                    <div id="bottom-clock" class="game-clock hidden mono text-sm sm:text-lg font-bold px-3 py-0.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-300">
+                    <div id="bottom-clock" class="game-clock hidden mono text-lg sm:text-2xl font-bold px-3 py-1 rounded">
                         10:00
                     </div>
                 </div>
@@ -925,7 +996,7 @@
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="block text-[11px] text-slate-400 mb-1">Mode</label>
-                        <select id="select-mode" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">
+                        <select id="select-mode" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-[#81b64c]">
                             <option value="ai" selected>Player vs AI</option>
                             <option value="pvp">2 Players (Local)</option>
                             <option value="online">Online (PeerJS)</option>
@@ -934,7 +1005,7 @@
                     </div>
                     <div id="ai-difficulty-group">
                         <label class="block text-[11px] text-slate-400 mb-1">AI Difficulty</label>
-                        <select id="select-difficulty" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">
+                        <select id="select-difficulty" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-[#81b64c]">
                             <option value="1">Easy (Depth 1)</option>
                             <option value="2" selected>Medium (Depth 2)</option>
                             <option value="3">Hard (Depth 3)</option>
@@ -946,12 +1017,12 @@
                 <div id="online-panel" class="hidden rounded-xl border border-slate-700 bg-slate-900/70 p-2.5 space-y-2">
                     <div class="text-[11px] text-slate-400">🌐 Online game (peer-to-peer) — host plays White, guest plays Black. The host's clock setting applies to both players.</div>
                     <div class="grid grid-cols-2 gap-1.5">
-                        <button id="btn-online-create" type="button" class="btn-game px-2 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Create room</button>
+                        <button id="btn-online-create" type="button" class="btn-game px-2 py-1.5 rounded-lg btn-chess-green text-xs font-bold">Create room</button>
                         <button id="btn-online-leave" type="button" class="btn-game px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold">Leave</button>
                     </div>
                     <div class="flex gap-1.5">
-                        <input id="input-online-code" type="text" maxlength="5" autocomplete="off" placeholder="ROOM CODE" class="min-w-0 flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 mono uppercase focus:outline-none focus:border-amber-500">
-                        <button id="btn-online-join" type="button" class="btn-game px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold">Join</button>
+                        <input id="input-online-code" type="text" maxlength="5" autocomplete="off" placeholder="ROOM CODE" class="min-w-0 flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 mono uppercase focus:outline-none focus:border-[#81b64c]">
+                        <button id="btn-online-join" type="button" class="btn-game px-3 py-1.5 rounded-lg btn-chess-green text-xs font-bold">Join</button>
                     </div>
                     <div id="online-status" class="text-[11px] text-slate-300 mono break-words">Not connected</div>
                 </div>
@@ -960,14 +1031,14 @@
                 <div class="grid grid-cols-2 gap-2">
                     <div id="player-side-group">
                         <label class="block text-[11px] text-slate-400 mb-1">Play As</label>
-                        <select id="select-side" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">
+                        <select id="select-side" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-[#81b64c]">
                             <option value="w" selected>White</option>
                             <option value="b">Black</option>
                         </select>
                     </div>
                     <div>
                         <label class="block text-[11px] text-slate-400 mb-1">Chess Clock</label>
-                        <select id="select-clock" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">
+                        <select id="select-clock" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-[#81b64c]">
                             <option value="0">Unlimited</option>
                             <option value="60">1 Min (Bullet)</option>
                             <option value="180">3 Min (Blitz)</option>
@@ -1028,7 +1099,7 @@
             <div class="flex-1 flex flex-col min-h-[180px] max-h-[320px] bg-slate-950/60 border border-slate-800/80 rounded-xl overflow-hidden">
                 <div class="px-3.5 py-2 border-b border-slate-800/80 flex items-center justify-between bg-slate-900/50">
                     <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Move History</span>
-                    <button id="btn-copy-pgn" class="text-[11px] text-amber-400 hover:text-amber-300 font-medium transition-colors" title="Copy Move List">
+                    <button id="btn-copy-pgn" class="text-[11px] text-emerald-400 hover:text-emerald-300 font-medium transition-colors" title="Copy Move List">
                         Copy PGN
                     </button>
                 </div>
@@ -1048,8 +1119,8 @@
                         <div class="text-slate-500 text-center py-4 italic">Messages with your opponent appear here.</div>
                     </div>
                     <div class="flex gap-1.5 p-2 border-t border-slate-800/80 bg-slate-900/40">
-                        <input id="chat-input" type="text" maxlength="200" autocomplete="off" placeholder="Message your opponent…" class="min-w-0 flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">
-                        <button id="btn-chat-send" type="button" class="btn-game px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold">Send</button>
+                        <input id="chat-input" type="text" maxlength="200" autocomplete="off" placeholder="Message your opponent…" class="min-w-0 flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-[#81b64c]">
+                        <button id="btn-chat-send" type="button" class="btn-game px-3 py-1.5 rounded-lg btn-chess-green text-xs font-bold">Send</button>
                     </div>
                 </div>
             </div>
@@ -1066,28 +1137,28 @@
     <div id="main-menu" class="fixed inset-0 overflow-y-auto flex items-start sm:items-center justify-center p-4" style="z-index: 70;">
         <div class="w-full max-w-2xl my-auto py-4">
             <div class="text-center mb-6">
-                <div class="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-2xl shadow-amber-500/25 text-slate-950 font-bold text-4xl">♞</div>
+                <div class="mx-auto w-16 h-16 rounded-2xl bg-[#81b64c] flex items-center justify-center shadow-2xl shadow-black/40 text-white font-bold text-4xl">♞</div>
                 <h1 class="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight text-white">Grandmaster Chess</h1>
                 <p class="mt-1 text-sm text-slate-400">Pick a mode, set the clock, and play.</p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button type="button" data-menu-mode="ai" class="menu-card text-left rounded-2xl border border-slate-700 bg-slate-900/80 p-4">
+                <button type="button" data-menu-mode="ai" class="menu-card text-left rounded-xl border-2 border-transparent bg-slate-900 hover:bg-slate-800 p-4">
                     <div class="text-2xl">🤖</div>
                     <div class="mt-1 font-bold text-white">Play vs Computer</div>
                     <div class="text-xs text-slate-400">Minimax engine with three difficulty levels.</div>
                 </button>
-                <button type="button" data-menu-mode="pvp" class="menu-card text-left rounded-2xl border border-slate-700 bg-slate-900/80 p-4">
+                <button type="button" data-menu-mode="pvp" class="menu-card text-left rounded-xl border-2 border-transparent bg-slate-900 hover:bg-slate-800 p-4">
                     <div class="text-2xl">👥</div>
                     <div class="mt-1 font-bold text-white">2 Players (Local)</div>
                     <div class="text-xs text-slate-400">Pass and play on the same screen.</div>
                 </button>
-                <button type="button" data-menu-mode="online" class="menu-card text-left rounded-2xl border border-slate-700 bg-slate-900/80 p-4">
+                <button type="button" data-menu-mode="online" class="menu-card text-left rounded-xl border-2 border-transparent bg-slate-900 hover:bg-slate-800 p-4">
                     <div class="text-2xl">🌐</div>
                     <div class="mt-1 font-bold text-white">Play Online</div>
                     <div class="text-xs text-slate-400">Peer-to-peer with a room code, clocks and chat.</div>
                 </button>
-                <button type="button" data-menu-mode="sandbox" class="menu-card text-left rounded-2xl border border-slate-700 bg-slate-900/80 p-4">
+                <button type="button" data-menu-mode="sandbox" class="menu-card text-left rounded-xl border-2 border-transparent bg-slate-900 hover:bg-slate-800 p-4">
                     <div class="text-2xl">🧪</div>
                     <div class="mt-1 font-bold text-white">Free Move (Sandbox)</div>
                     <div class="text-xs text-slate-400">Move any piece anywhere. Set up positions and experiment.</div>
@@ -1129,17 +1200,17 @@
 
                 <div id="menu-online-group" class="hidden space-y-2">
                     <div class="text-[11px] text-slate-400">The host plays White, the guest plays Black. The host's time control applies to both players.</div>
-                    <button id="btn-menu-create" type="button" class="btn-game w-full px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">Create room</button>
+                    <button id="btn-menu-create" type="button" class="btn-game w-full px-4 py-2.5 rounded-xl btn-chess-green font-bold text-sm">Create room</button>
                     <div class="flex gap-2">
-                        <input id="menu-online-code" type="text" maxlength="5" autocomplete="off" placeholder="ROOM CODE" class="min-w-0 flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 mono uppercase focus:outline-none focus:border-amber-500">
-                        <button id="btn-menu-join" type="button" class="btn-game px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm">Join</button>
+                        <input id="menu-online-code" type="text" maxlength="5" autocomplete="off" placeholder="ROOM CODE" class="min-w-0 flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 mono uppercase focus:outline-none focus:border-[#81b64c]">
+                        <button id="btn-menu-join" type="button" class="btn-game px-5 py-2 rounded-xl btn-chess-green font-bold text-sm">Join</button>
                     </div>
                     <div id="menu-online-error" class="hidden text-[11px] text-rose-400">Enter the 5-character room code first.</div>
                 </div>
             </div>
 
             <div class="mt-4 flex flex-col sm:flex-row gap-2">
-                <button id="btn-menu-start" type="button" class="btn-game flex-1 px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-extrabold text-base shadow-lg shadow-emerald-500/20">▶ Start Game</button>
+                <button id="btn-menu-start" type="button" class="btn-game flex-1 px-5 py-3 rounded-xl btn-chess-green font-extrabold text-base">▶ Start Game</button>
                 <button id="btn-menu-resume" type="button" class="hidden btn-game px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-sm">Resume current game</button>
             </div>
         </div>
@@ -1193,9 +1264,16 @@
                     <span>💼</span><span>Black</span>
                 </button>
             </div>
+            <div class="text-[11px] text-slate-400 mt-3 mb-1">Move Everything <span class="mono text-slate-500">[M] • any piece, any square</span></div>
+            <button id="btn-move-everything" type="button" class="w-full btn-game px-2 py-2 rounded-xl bg-slate-950 hover:bg-sky-950/90 border border-sky-400/65 text-sky-200 font-semibold text-xs flex items-center justify-center gap-1.5">
+                <span>✋</span><span id="btn-move-everything-label">Move Everything: OFF</span>
+            </button>
             <div class="text-[11px] text-slate-400 mt-3 mb-1">Special</div>
             <button id="btn-the-rook" type="button" class="w-full btn-game px-2 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-red-600 hover:from-amber-400 hover:to-red-500 border border-amber-200 text-white font-extrabold text-xs flex items-center justify-center gap-1.5">
                 <span>♜</span><span>THE ROOOOOOK!!!!</span>
+            </button>
+            <button id="btn-i-hate-chess" type="button" class="mt-1.5 w-full btn-game px-2 py-2 rounded-xl bg-gradient-to-r from-slate-700 to-rose-800 hover:from-slate-600 hover:to-rose-700 border border-rose-300/70 text-white font-extrabold text-xs flex items-center justify-center gap-1.5" title="Ask your opponent if they hate chess">
+                <span>😤</span><span>I Hate Chess</span>
             </button>
             <button id="btn-unequip-gauntlet" type="button" class="hidden mt-1.5 w-full btn-game px-2.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 border border-rose-300 text-white font-bold text-xs items-center justify-center gap-1" title="Unequip [ESC]">
                 <span>✕</span>
@@ -1209,11 +1287,11 @@
         <div class="w-72 rounded-2xl bg-slate-900 border border-slate-600 shadow-2xl p-4">
             <h3 class="text-sm font-bold text-slate-100 mb-1">🔒 Admin Access</h3>
             <p class="text-[11px] text-slate-400 mb-2.5">Enter the password to continue.</p>
-            <input id="admin-password" type="password" autocomplete="off" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500" placeholder="Password">
+            <input id="admin-password" type="password" autocomplete="off" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-[#81b64c]" placeholder="Password">
             <div id="admin-login-error" class="hidden mt-1.5 text-[11px] text-rose-400">Incorrect password.</div>
             <div class="flex gap-2 mt-3">
                 <button id="btn-admin-login-cancel" type="button" class="flex-1 btn-game px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold">Cancel</button>
-                <button id="btn-admin-login-submit" type="button" class="flex-1 btn-game px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Unlock</button>
+                <button id="btn-admin-login-submit" type="button" class="flex-1 btn-game px-3 py-1.5 rounded-lg btn-chess-green text-xs font-bold">Unlock</button>
             </div>
         </div>
     </div>
@@ -1306,12 +1384,12 @@
                     k: `<svg viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6M20 8h5" stroke-linejoin="miter"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="#fff" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z" fill="#fff"/><path d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0"/></g></svg>`
                 },
                 b: {
-                    p: `<svg viewBox="0 0 45 45"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#1e293b" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg>`,
-                    r: `<svg viewBox="0 0 45 45"><g fill="#1e293b" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12.5 32l1.5-2.5h17l1.5 2.5h-20zM12 36v-4h21v4H12z" stroke-linecap="butt"/><path d="M14 29.5v-13h17v13H14z" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M14 16.5L11 14h23l-3 2.5H14zM11 14V9h4v2h5V9h5v2h5V9h4v5H11z" stroke-linecap="butt"/><path d="M12 35.5h21M13 31.5h19M14 29.5h17M14 16.5h17M11 14h23" fill="none" stroke="#fff" stroke-width="1" stroke-linejoin="miter"/></g></svg>`,
-                    n: `<svg viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18" fill="#1e293b"/><path d="M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10" fill="#1e293b"/><path d="M 9.5 25.5 A 0.5 0.5 0 1 1 8.5,25.5 A 0.5 0.5 0 1 1 9.5 25.5 z" fill="#fff" stroke="#fff"/><path d="M 15 15.5 A 0.5 1.5 0 1 1 14,15.5 A 0.5 1.5 0 1 1 15 15.5 z" transform="matrix(0.866,0.5,-0.5,0.866,9.693,-5.173)" fill="#fff" stroke="#fff"/><path d="M 24.55,10.4 L 24.1,11.85 L 24.6,12 C 27.75,13 30.25,14.49 32.5,18.75 C 34.75,23.01 35.75,29.06 35.25,39 L 35.2,39.5 L 37.45,39.5 L 37.5,39 C 38,28.94 36.62,22.15 34.25,17.66 C 31.88,13.17 28.46,11.02 25.06,10.5 L 24.55,10.4 z" fill="#fff" stroke="none"/></g></svg>`,
-                    b: `<svg viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g fill="#1e293b" stroke-linecap="butt"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><path d="M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z"/></g><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" stroke="#fff" stroke-linejoin="miter"/></g></svg>`,
-                    q: `<svg viewBox="0 0 45 45"><g fill="#1e293b" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g stroke="none"><circle cx="6" cy="12" r="2.75"/><circle cx="14" cy="9" r="2.75"/><circle cx="22.5" cy="8" r="2.75"/><circle cx="31" cy="9" r="2.75"/><circle cx="39" cy="12" r="2.75"/></g><path d="M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5 9 26z" stroke-linecap="butt"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z" stroke-linecap="butt"/><path d="M11 38.5a35 35 1 0 0 23 0" fill="none" stroke-linecap="butt"/><path d="M11 29a35 35 1 0 1 23 0M12.5 31.5h20M11.5 34.5a35 35 1 0 0 22 0M10.5 37.5a35 35 1 0 0 24 0" fill="none" stroke="#fff"/></g></svg>`,
-                    k: `<svg viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6" stroke-linejoin="miter"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="#1e293b" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z" fill="#1e293b"/><path d="M20 8h5" stroke-linejoin="miter"/><path d="M32 29.5s8.5-4 6.03-9.65C34.15 14 25 18 22.5 24.5l.01 2.1-.01-2.1C20 18 9.906 14 6.997 19.85c-2.497 5.65 4.853 9 4.853 9" stroke="#fff"/><path d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0" stroke="#fff"/></g></svg>`
+                    p: `<svg viewBox="0 0 45 45"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#4a4744" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+                    r: `<svg viewBox="0 0 45 45"><g fill="#4a4744" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12.5 32l1.5-2.5h17l1.5 2.5h-20zM12 36v-4h21v4H12z" stroke-linecap="butt"/><path d="M14 29.5v-13h17v13H14z" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M14 16.5L11 14h23l-3 2.5H14zM11 14V9h4v2h5V9h5v2h5V9h4v5H11z" stroke-linecap="butt"/><path d="M12 35.5h21M13 31.5h19M14 29.5h17M14 16.5h17M11 14h23" fill="none" stroke="#fff" stroke-width="1" stroke-linejoin="miter"/></g></svg>`,
+                    n: `<svg viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18" fill="#4a4744"/><path d="M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10" fill="#4a4744"/><path d="M 9.5 25.5 A 0.5 0.5 0 1 1 8.5,25.5 A 0.5 0.5 0 1 1 9.5 25.5 z" fill="#fff" stroke="#fff"/><path d="M 15 15.5 A 0.5 1.5 0 1 1 14,15.5 A 0.5 1.5 0 1 1 15 15.5 z" transform="matrix(0.866,0.5,-0.5,0.866,9.693,-5.173)" fill="#fff" stroke="#fff"/><path d="M 24.55,10.4 L 24.1,11.85 L 24.6,12 C 27.75,13 30.25,14.49 32.5,18.75 C 34.75,23.01 35.75,29.06 35.25,39 L 35.2,39.5 L 37.45,39.5 L 37.5,39 C 38,28.94 36.62,22.15 34.25,17.66 C 31.88,13.17 28.46,11.02 25.06,10.5 L 24.55,10.4 z" fill="#fff" stroke="none"/></g></svg>`,
+                    b: `<svg viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g fill="#4a4744" stroke-linecap="butt"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><path d="M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z"/></g><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" stroke="#fff" stroke-linejoin="miter"/></g></svg>`,
+                    q: `<svg viewBox="0 0 45 45"><g fill="#4a4744" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g stroke="none"><circle cx="6" cy="12" r="2.75"/><circle cx="14" cy="9" r="2.75"/><circle cx="22.5" cy="8" r="2.75"/><circle cx="31" cy="9" r="2.75"/><circle cx="39" cy="12" r="2.75"/></g><path d="M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5 9 26z" stroke-linecap="butt"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z" stroke-linecap="butt"/><path d="M11 38.5a35 35 1 0 0 23 0" fill="none" stroke-linecap="butt"/><path d="M11 29a35 35 1 0 1 23 0M12.5 31.5h20M11.5 34.5a35 35 1 0 0 22 0M10.5 37.5a35 35 1 0 0 24 0" fill="none" stroke="#fff"/></g></svg>`,
+                    k: `<svg viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6" stroke-linejoin="miter"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="#4a4744" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z" fill="#4a4744"/><path d="M20 8h5" stroke-linejoin="miter"/><path d="M32 29.5s8.5-4 6.03-9.65C34.15 14 25 18 22.5 24.5l.01 2.1-.01-2.1C20 18 9.906 14 6.997 19.85c-2.497 5.65 4.853 9 4.853 9" stroke="#fff"/><path d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0" stroke="#fff"/></g></svg>`
                 }
             };
 
@@ -2204,6 +2282,7 @@
         let sniperUnlocked = false;
         let adminPanelOpen = false;
         let sniperActive = false;
+        let moveEverythingActive = false;
         let secretClickCount = 0;
         let secretClickTimer = null;
         let secretKeyBuffer = '';
@@ -2301,6 +2380,7 @@
                     gameOverIconEl.textContent = '🏆';
                     gameOverTitleEl.textContent = 'Checkmate!';
                     gameOverSubtitleEl.textContent = currentStatus.winner === 'w' ? 'White wins the game.' : 'Black wins the game.';
+                    if (isFiveQueenMate()) gameOverSubtitleEl.textContent += ' Nothing beats the Fischer.';
                 } else if (currentStatus.reason === 'king_eliminated') {
                     gameOverIconEl.textContent = '🎯';
                     gameOverTitleEl.textContent = 'King Eliminated!';
@@ -2992,6 +3072,264 @@
             }, 7500);
         }
 
+        // ===== I HATE CHESS — "Do you hate chess?" (the No button runs away) → photo → mated by five queens =====
+        let hateBusy = false;
+        const HATE_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/wAALCAGsAoABAREA/8QAHAAAAQUBAQEAAAAAAAAAAAAAAAECAwQFBgcI/8QAPxAAAQMDAwIFAgQFAwQBAwUAAQACEQMEIQUSMUFRBhMiYXEygQcUkaEjQrHR8BXB4SQzUvFyCBZiFyUmQ4L/2gAIAQEAAD8A+VZSoQhCESgJeiEoMISylSgpZSg4RKJRKATKeHeyUPTalUgQFXJk5RMCISclCRCdAhJhLtPRJmU9kTDuCnCAYwQlqNG3A4VjSrh1pdsqtElp/Vat81tR4vaIbsqyS0D6SnaBqL7G83UjzPpOW7u8fC6O+s21tPZqtBzTuIFQgdVfZqjHW9FtBjCaQ9UAdFva1Uo1NLp6xb0qbGXVMMczu4Lmb7U2NZTuLem1r2kVGOAGCOi9D8G+JrPX/wAr+cp0jcNO1ssBO77/AKfdYXjK2q6N4jt7/S20nUKzv4m1ghpnMrsma7barTdc+VbtrCntcHNEuP8AkqtbWthr9rcWeqUaFRjRDHADcJ9+y8y8UaKfCHii7ptPnWNWjNOrtG31YgfCZUvvyGk0KFNrKLjU3sdH1wOP3Ubbqx1OjUmnT88n1tjLT3C5/WqAoPJa0PpjiBBCv+F/FTNIqllaiyta1fTUa5oMA9c9Ve8RabbUX/mdNcx9jUhzg0YEpLLUKVjcik8Un0zBG5oMjspb8WL6vmNt2AP6taICY5gAaIEQozSpE/QcJho0oPok9kjqFFx+kTHZNNrSnDQAE00WARAzgpPy7G/yhIaNOPpBUZoUzEgJG0mR9HJ/RL5VMA+kJppsJ+kJDTpj+UfEJpYzJgJrqbYwAoX0mTxlRupNHQfom+W0dFGabZ4R5YSGm0qN9Jp6lI6i0NmT+qxEqEqEIQhKUISygJUJUoKEqCUThAKWcKJxymoQEJZ7pdm4SDCAC08SpKTW1HACGn3U1a1fTcYkwJkIp2zqzCW/UMkKs5paYcPukgtPsn7pSby0yVfoag5umutXH0B29vyoGVg1weOR0C6nwzqVN1vd2NYk0qzZYJ4d7JlGuLdj/LM1BIIPRaun602tYNs6rSWNaSIMBpXLVq9SkarCS5odMFWNA1l2nX4qUdzD0joe67bR9dp3F++xuXg0KomXGcxlYVfVvytzVo0KpLGvI3dwtDw54ndaXR84yHkCO61tY8T2uq2tKwvaTTFIU29gef6rG8UWdMWFrRZUDi1hLHDqZyf87LhhWqW9cVabiKjTn3C3GXdO9omoSGvIy0/zFZd/ZMFPfbuzPqYeQp9Nv6lGwfTqP9BIYG9AO6r39ZtQhjHGWfSVJp+qups8m4JjoVpW175Tmtc/dTJwVqNeHjc13KQwPhKTHRNJ98JjjiEgjaBgFI4CEw9fZMBO1BGI5TSeR7pO8HCRw5KaZ4UbhlRESE1wgJhx8ppSJpHVNdkrBQlQlQhCRKhKhCUJQlQhEoRKVDuFE5CEIQgYKeXyB3CaHx7LV0y4ZXeKNy4iRDSltydN1NjnS+kHw4dwl8QWP5S6O0h1Gp62x/KCsrg54SvEQWphyMoBT2HuVat6opVA5hIK1bWrQdWmoXicmF3XhO08MXFzTZqFzWoU3HJLcDuu01T8OvBuq0nO0jXaTarsgOcAvMPFH4dalpN/5VjtvWAzvomVz9zZajp1w2pXtq1MN9JLmkKhdVj5sjrlRsuHSM8EKSvdOfVNTdmVrU9T8wW2+XbWbYJWRqIiuS3Gf1UFvXNN5buhpWqyr+ap/UA9ogHuqFw7y3FhEACD7po/iMkwHKrUkkg4I6qW3unU4a/LV0WkXQdDC4R0Ww7LunsmkEj+yQwB7901H3KYeIHCZ3gn3ymiQmiP05REfdNJ4HVH+QmkZkfcKM8GFG7gRKaeFGRPPRJGEkJrhhMcBGZWChKhKhCQJUISoQlRMJUJUISKRjZKa+RwFGQYyk6ICEIRzwnBgGXOA9lKXM4DS5OpvIOGDHCueeamazQ4dVuNZQurKmKjXEg+o+yrX2l2la8pssC8UWsl7niM9VmXdmyk94pOLmt4nr7qk+ltYDHVMeMjKbEKak4NPC06G10GYWrZvDfoPHVabblwZg49yr1lrl1YVmGhcvAGYmQPstfVPFlXVtMp2F1TovtzV37mtAc75KuXY8LX2n6VQraSaO0kVn0jLndkN8G+B9QvqbaN5d2duwfxDUBy6cLVuPwa8K3IB0/xVQAqECHuGFQ1r8CalnRbV0vXrO7PRgOSuE8Zfh/regUKNa+pMLamBsdJx7LhK9OpRcQ9paR3Cfb1Swgg5V5tanUpw9oLiMeypyadThPqta9hePuqThkypKFd9F0tMLrdIvxc0g1xl4haLjEBNInukOB/dLB5wm8BMPVR8ZGUBuE0/COuOfdBGcphGVG5se6ZEppCjIx90yPcIjCQgqN/CwEsoQEqEIQhCEqEJUqJQhCko0nVHYGFO8NpiJkhVHEl57JHNOMpqEIjEpEsnohPaYE9ypqRAOQpWvHEcrS0u6LTtMmeFs2VRrC4QACNpPdZ1ejJeWjAwsis2WkDoqxHpTYTgDyFZpbsYV+1cWkEzC0n1gWYkR3VN1V5eYdg4UtrfiiX9XDAnMK6dUNKm1gdL8R7e60bPV9r2VN30n1x1Ct2+oUq175lNrWUCZgdPZaNe9Ip+bRuHsJ4DXcfCw9Z1W7qNIr3FZ7QIG55K5a6qisXCo0OB4J5WfU02ptNSj6mzwqjxUpOl7SCUjqpcIPKfRqwSCcFMqNIJjIPCiIyrVjcut6zXNPC7SzrC5otqDkqU+3whwI9vdNJBAEmTyh2I6lRvjcmOwCBwkweJlNdIHZBE5Sn4TCCDkD2UblGRkprjMCEwjvCZCITSo34XPoQlSoQhCEJUIQhASyiUSpKTC5wEcq/UcyhRFNn1dSqTiJhMcIyk3jqmvbDscFJwcpXEdAmzhCEJZKkYHR7qYNcROVYob2jEjKvU6zqbD3Qa8tMfdU3sLqhwmfk6rnelsypxpFYDc8bW91astOovcGufldPp/h2jULdwMc4XpPhDwBpN8aZrtcW4mV6va/gt4YvKP0EHbgjouT8Tf8A072rKdR+l3bmGDyvBPFXga90LUH2xIqljuR191zz7C7p1xvoVASYkBLVD6RLCHBx5B6JnnVaJ8s7g3lTMvqjXAbnSn3FyXtmoTJ4lZFV8PwSVas7ghm2fdK6owOipDvkJLe1tH1Cbmm/y+7DkrPr2ga4+UTHQFRND2+l4MKU0abab6lQweGN6kqpkO911mgVHGhtIO3mVrnLvZI5sxOSkAxiUkAe4UcEjnKQ5+eqbt5TS0cJO5OEkdeiTt2TDy6Uxw7BMPUKMtMJIiZSEZhIfdROH6LnUJUqEIQhCEIlKhCEITgJCtURsbJ5KY9253KicckJHFRgJxMgJqEIQAU8MU1OniYwrNGkAcwrbGBtMv6Duq9S9psADcqCpfkzDQoTeVOkBNN3Wn6krb24HFQrX0/VNQr0jbBvmMd7ZV3StMum3u+tIbK9K0G3DdpM4XqnhNjGhhDYcBOOq9l8N+YKDTUPK2rpgq0HB45EYXx9+P8AoGtaZ4jfqFiKrrZ2fQJAXl9r4+vLZwbcWlGsW4lwgqd3jHTa1Q1qulN8zsXQArNnr/h57i++sfW7gtOAl1i68LVKVJ1gKgcB61a06t4MqWLxXbdG6IwduAsy/wBN0J9BxtrmoKk/SQudNgaTyadZj288qlWcW4cCCn0LgjBnCsvdTfBaeVFXpGnTa7cDu6LPqggmcqMZdldro4Z+RYWjsrwBHRDgY9k3Mdcfuk9un9FERJhETnEJu2J5hJtkduyTpwmx8JCPSYwoyJ5/VNI9SY4dxlMdwmkJvRNIwmVB0XOI4SoQhCRKkSoSoQhCEQpKfbupnuMfAUO7gpjzJJSc4HVT1KPl02lxlx5VfqhABKnpWtSocBOr2j6LZeFC0KVgA6KUOhS0nbjBWrY0G3TXUXO9J6qvfaC5p/gmQqX+j1+xKT/S6jZmVo2fh177c16uGAStjRfDlheVWtqVmgzmf6ALcr+HTplcGiGinEiAprMMe4My4k/yrpNGt6tao5rQRs5xyvS/DZZZ6c6rVeA9kks5j7H2XqfhrVrb/TW17iuxjem4x9ls0tbs7hn8GvTd7AysLxLb2eo29VlZjHhzSPUF8veN/wAJ6dzVurvSnFjxLvLPHK8X1DRb2yrPp1aLvSYJhZxY4EgghOZTqEw1riT0AXWeHfD+otq07q8oPpWgG4l+JS3tMtc8tENkwIWPXPrJhQOJqOAOSoxSqZgEwn06hDTIyn1K24CeAl8vzqJjJiQs8iHLqPDNbdSNM9Ct2OvSU09cTlIJ+D1SdUNbkxwVHAJxhNcO5TS0SY6nokcBwe/KUAQM/qkIxyMdFGRjoFG7HymOCYQITSMADhNgfdIQe6jqDHMrmkdUqEJEqRKhCEqEIQhKOE5idUcowcQkILjAVi3pHdJE4S3R6BVYTmwOid5u36RlI6vUP8xS+Y+oIc4kKRjU9ohW7OzfdBxb0Vm1t6VKnUdXkOj045XReGqFg6mX16waeoPU9AtPVdFr0x51A72HiBz3hYRrvpems0jon2tWlUuabaglp5Wq66tmVfJqVv8ApwMfKraeKFbVmPouHpd6Qeq7rUCz8sG1K7H13DMHDUaFp1taXDKtwSKUYPddHQeLW7dcWwb5BbtOeq0ba9taNJ3lVGtce4mSVZsrfULtxfUdvZOG5MfZdRo1Nlg0sJdScXSS7r/yo9d8QVG06jLCvSfUHMlcXV1SsKlSo9xdUcILc7Z6/CoUrO3uQ9jrMVH1Cd7omJ6/8LnG+BrC3vK9atbF7YLg0jAXQeFLbTaGoULbUtEpM80A06gAIA913usWGjajTcwMp7Wt2taBgQF4T4r0qi2tXZQLQ9s+hvIC8/ubG4FDzfKJpyRuAwoK2nXlJrqj7eo1gAJcRGCqrb/yiWtpNaPlPbc0KsDbtJSmnTyH1GD4WnpVGjIb5jSDxBysW8pijc16cEkHBWn4XJ/MPHddRAEfsmlsHjPUpcnmIjlMPJxITXCGyMEe6ZOZSEHH7yghJEdEszgprsT7qMiDmITHDCY4AFMc3OVGRykIgcJpCY8duFy6EqVCEIQhCEICVCEIT6aa4yVJaW9S6rtpURLnfsOpKsPtfy+0u5dkfHdBeKbdzuSFUdUc4yUgHpJTZQ1pJgCVLRt31CQAnCmWPAcCJV6hb7xhW2WMCXDCkt7ao2oGUyYdyArl3beXtNUQSPSzqqNa3NFwcx0PGccBdN4W8Q1vzjKeoF9w0+ljSYA7D4W/4m0eld2vn0gxrm+qoGd+gXBNbVtrgb2ux0K0raiNQeYYGgKXTrf8rqZLxDD19l1lSnaXgFO3cMgQf/yWvStK9qwm4qB9u0CSeiv3j/8ApN9Fx8sj0NA9lY0NourVwLXAt9oK63QNSr2tVtOqBTpRhxyXeyu67cVXODqNUuPUnOVzNWi41i6qQ2o85LRwrH+leXQLwWmfVBEhM8Pk/nXGpUYwAQWOGD2K0a9gWsrmkTUouGADO2VnWFIUaLw8jc0wNwyFHd3JtqTzQqbC7rC5S00w6hf3DruhV84CGuGA75PZJr19ZaNYm3dZb7ejRd9QEea7HXmFwGteOLjVLalRrWlBz2Hc4sENIAho+AuJv6dN1CnWpGHE7XN9+p+FRBVi3Lartj5JOGgDJKVpfSqQCWuaYK6Dw7plPxDrVtZVawo1K52Bx7hafhu0sbPX73SruoG1mlzBXJhoIV6pTLKjmktMGJB5TSRnGUkfBACbEjtKaRnJSEAdkmTzkjKQiY6BIOJHKAI7ZQRnKiLZdJTXD9gmP/phRuHtlMIj2SbSeEwjk9lHVGOVyyUJUIQhCEIQhAShCOiEBPBzATH+y9L0LQ6ekeBq2oXbYvNQhtMEQW0xk/r/AGXDX9d9W43uO6o4w1vt0VG5a5lUtf8AUOfZRjt3UrqJa0D+Y9FG5kOhSUmkDcFcsHBlZoeYa7BJXR32k0qlk2rSBFQidvJjosu2ZUoAiowwOVatr1oqjeIb37K7bVS26863ZvDe4wVHqovLit5lVvl7sCO3sqbrauWBmM9e6rDzKFUAYcDK9H8Ja5SqWTGalcU6baeSCMlXLzSLLUaFS5oO59ZPZc5p1oba7LmNLgeR2CkuG+ZekGW7cFoW/plKnaFtao32AA5Whd6hVv6tNpYWW7cNpN4+/uunc23/ANMLqRaamwbWHoeFFpb7jTqTvNoh7WtB3TwVXdd3WoakwQGgdBgALv7Z9tS0kfmC9zg3HWCuQu76o+/LaMOY09lt0KtR9u0OaCA3j+6z74En+EAwzxHKtaSa1rTe4GWEcEk8rHubxtK+c1wO08ghZN9fMbRrNdTed30/7ZTa+t1rPRgGWzhWxsB6nuuI8a67W1S3oWotoZRbLjH8yw/Dtrpd3dihXqeS7yyN1TguJgAKLWfDZtnvoWrDXNOoWuqN+n9Vz11pjfzD6dNzWmm0l5JxPZUbZz7aoKtJ22oOD1CjaZJ5JGVO2vVtbilVpFzKjCHCMGVM668/VTVq58yoHuPUldzyMDEfEJD6uMd4TBjEYSTBGMpHTHAQZb2OMQmwRmEgggiDlJtA9koGMYCCTA79SoyMpoMAgBRugmFE8RHJ+6YcRj9UdPZNIEenmVDU4hcolCVIlQhCEIQhKhHVCEoTmLX8M6X/AKjfzU/7VIhzp654XZ/iHrNOpQoWNN222tW7Q1v87+3wOV51SuHtuDXABfmCeigcS+p6jM8kpwBGQOCp6G+o97ufdI2kX1S1ozKkZTdTJlsjqFNXcH7fKYRtHPcq5ZarWt4DgTTaZIH8y0X65a1qDvNpbXmdrWj/ADop2usatg4gtFV0bW9lSsbn8vc+tpfTBwCrOo3lS6e6o1jg4YA6AKrQu61Ey4NLukphDnyXckyUkFpEyI910dlrB/JGhS3bzyegClt7qrbiWEw7knmU3/UNlTc4BoknjJWtZa1TftyAB3ytuzv6LicgnpjC17avSeGkOLepjMLa024HnFlZodT4AJwD7rat9EbUuRUtQPKYNzyDyR0T9TqOo0QK1INDsNHU91mWGlu1CsX02hj3CfeFpXnh3U7aluomo0Fk8zKxaFDUGVCbgE0//IjPKt1bylTlu5weMERhUq5tb+SRDhmQmMtbSsCx2DHpcc5Vaqx1w13mU2htMQ0hvYLmaNkKr7mtUayCIIPT7Ll9Y0K2t6DnNDvMJlpHZUqVXUtEsa9O2rNqi6plux2SyevysejYm50arVpvYHU6jWvaT63uPQd1TstMa6+ezU21aFBrXAuDcl8elv3Knr6SLZ7LPa6ncM2svHPIgOc6QB2ACztdLDdeYwNAwdo6DgT7wFoaLpDarKd5W3cy1hGPldHk56JHN6/ZEdv3SES3omkHpx2TME8ZQckcoI+EhaBCXrklE4HZRuEjMBRO7xgpp/yUx4kDCYRJwm9Mprv3UT+PhcklSoQhCOqEIQhKEIQhCczla+nag+yok0nQ7nHdVn1vzVJ1W4qPqXLn9eGN6/clVH53BpGxv7opUXuIgcnCtvtTRZNRzc8Z5V2zZQp2hJdBf3SUKDKdyJqAbs5KZXqtFdwpQ7MDsnULerG4CR1JUtWjTpta6o4QendFGlSqVYBE/wBFLsp0axcZ2DEDqpaFxSfVDQ2AOJT9Qumh7QHCYyAs51fcZhAruERCcKx7rZ0xwBBO0RyStY3Nu2JLZ7joq12aFadrhPTChtKW1wyI9lt2gAAJJAPVblg2oSYeDxyut0IOkioAOokyvQNEdsIDC0tcBiZlb1xozdSq+aWgvA2h3YdQtXw14Wp2lw57m88SZXYvsKD2bXNB+yw9W8N21SkTSpNkDECIXDX/AIOayk94gvB69FwWraHUtnvDWuYG9RgFZ9nbXFOo8uB2RPqPKrVrryqxZTEEciOfZc/qVrVfeOq+YaQeIIBwsrW23doy3fUHnUWnEfzDkrB/Mm91Zj6FDaB6vLJxAWNe0xV1Ks6i003vcNoBjYZ5U934grUqtejWbSuKdNnlsdGA+ID/AHPK559+7zKj3PqVa9R29zn8buhjqVb0UU6lxT/NAPe92WOHI7ldeGhvpGAOPhBPxn3ym/CV3qaAZwU05HsoyCBnhNI6DhEY4RtIGU0j7gJ4wAI5PJSEdQMlREeyaRM/5KY7j4URyU0jEjKbEdAmnB/2UVXPSFyKJRKEqEIQhCAlQhCEKW1oOua7KTBlxUl/TFCu6kzhmCe5TPPAo+W1vyTyoi47QACBGU+mCYaPlWabXHaXOI2hODN7trjMDE9EMp+Y6Hugt7pzqIa8See6krQxjRSHuSrFC9c6mKb8ZVqtQbVYXNEhvUqjSDaNYFxn3Vi9vmGk2nQbgckjlZoed0kpdyXcl3gIFUKUXLgIDiErblxiTKnZduHXCsM1BzeOytUNXe0QZHwtS18QuZy4x7rcsfFrqQkvMR0XRaV+IQtSN78A9V6F4d/FfTG+WK1w1vucL0XRPxN8P3Dg199Qa493hdbQ8UaLXANPUrUz2qBWP9ZsHA+Xc0n/AA4Ktc3dpUDoNMjquI1yrYAu2+UNxgiRELj69Wx88bnRTOATwFy2qCztLkOe9pAdkzyqHiC5tXMPkOBDs54GFy13cnyBTcQ+mOhWbUt6DLb8xDmvlzZYYjGJXO0qFaK1zRAgAgl3v1WJWtneSQ1wLnOnaOqqXOCavlNDwQQBwBCNLrO/OtcZdUcQAu9IcYnhETjhNgCOPdAGYI90ODXAZyoiC3GYCQAnJ57IAgyOqOv90nJwkcPTIRJiAMJnJxymOglMcJOeqYRBiZUZGPeZSR3THCZ5UNTgrkEICVCEiEqEJUIQhCFr+FTRGt0DcvDKQBLifhU71m+pWrAzT3Hae+VUa0mY6J7Gl2ArtrSDXy6BjJT9zGhxDS49E4N3DeIa2OO6ipkipPWeqkqMc55fklW6A8xoaQIChqCkCQ3MdUVr5wo+WCA326qk6uSk3kgokoAceAp6NrXq4Yxx+yuUdFvKpAFJ36K5R8M3z3CKTv0Ux8L3jQSaT/0Tf9DfT+sRCDpwbgBRutmsIDgrNCzY8dPurBs2N5aCR2S/lRsG39FDUs343Nx0904sp0mS7JHKzn1PMcfLa4N6wm+fWYf4dWoxvs4qxS1e/oGaeoXTIHAquCv2vivXm4pavebexqkqz/r+vVWw++r1BzlyfV17W20tr6r3D3VCpqer1T/Ee52Zyh+o6i5pDy6AoDqF4HQZzyp2XdWoyHh2endFQ/wHs3OGeJwsupLHNdyW91Qqn6geCtLwrZB95572+gTtPY9SuswYIx3TQIGASf2KRwnpkJBMjuAlEEZJnsmOBkjokzyRPRN2COeqHNIA7dEwA8AFG3mBko2kDKac8DITCMiJnqmu+ky1Rv8AjlRniSEh5zlMeDt9+CoaogwuORCEqEIQgIhLCEIQlCIRCltKjaVdrqjdzP5h7K/cl+ovp0bKgYJhrR7p2sWDdNr07bcHVfLDqkdCeir2pDHkkDKeC31Hp0lRufDSAnUbjy8QCeJKR1dgIj1EcpzrwmmWtETyVEKrzxKVtOs8elpVmlpV1VEim4q3R8PXTz/2z+ivUPDNcuG5p/RaNPwu40pa3dA5UDtJFB43MODMQtbTjRoOk08c8LrLPVdMYIczj2W5aa1ox2Q1gAOZWx52nXdHbRFKfj91kX/h+jWpmKbeeeuVympeGn03uhoAnBXOXml1GPisCAqjLMN3eU9xcOhStuXMw+kflDqzHeoO2gBRCs95O1xcZ5TmXDg2HUN3vClBBoEeSG/ZZdy3aD6Fnmg6rUx1Wlb6e4Fq2KbadNjZORyFYp7XyXAH5VhpYCZa3b8KOoWEYa2FU/L0/Nc50GRgKle1G03wAmWdxSuAWOLQe3VJeaa9zSaeZ4CyrjTzTLRUeHPd/I1dJpNv+Wtw0u3OdyYgewHsrwI6AQmhuAUcZg4Sfzd4SubLYHPJymQc/qmAECYPKD1jASjOBgSo3fV9QStE5HJQYAPPymGJJA+yaZ3SDn/ZMcZ9SY+CMcjlRGepCbwcdU108YH3UVXjg8LikqVCEIRCIShCEqUBEIhEJEq2fDl1VtLh1SmwkgHb89FDc2t3Vrvq1A573GS5Qm1uG8scPlMFtXcYAKc6zqgSQQp6OmPqDPJ4WxZeEriu0OjBWg3wY9h9QxEyStLSfCVOtUDTETAnGV1tl4Ps2Bshp25K6DS/DmnBvrY0NjoFYvNHsKTJa0CCIHWVm17Kg0ODSASMDqFetbG1p2rQ4tcAOXCCflVrjSLd7HVGMaXwueu9KLKpDaYE9Y6KFum0iIAgAcQqj9GIPoOfZT2tG6snYc9oHInAXWaPq1V+1tV27gTOVtuoU7n1RA/WfZZl9oLKzi4twON3RY9fwqx5LqbdvysnUfD9aiHBtOccwuWvdBrOBO1zYGQBKpUdHvKZO2QR3VhtnebY2Eknsnt06+g7g4BTHRqr6YLwc+yLbSC18BsgeytvsxIpUxLjglXaWlUwx28yXR9lk6pRdaVDiB7qBtyxzMHI5xkpN+8Ah3pB+lOc4GoQOP2UGsUadW0NSkCCBn3XKNe5tTc05C1LbVa7SWvILR7KahXFxUe6qYAbyOV0Ol0i+zNRz4DYAlTGnuMtiB0UbgQDPxlIQOIP34SAcmJ9ko5dtAhDo6TJzKZ26j4SERwEkHGYTclKBDsJrh3JTHdSI90znk8JhgTHHskcMGPsoXncUf7qOoCDKhqdT7QuMSoQOUIQlQhKEsJQEQiEqIRCSF2/gxthUtSLl4DmmTK7a3udCtLinS2bvNMEkYauF8b39EaobazY3ZTAlw6u/wCFiaTcvfdkOgtAypLmq91Yt/latvSaLqtdhEFsj7L02xY1lkGDbujPflZ+q3XlscG5b13HJKi0Y7mCo47Q4kABdC+8dRpbWcuEz1+FJaV3tbL3El38o59v89kyrdGo8je0nEdgo3UiC17yXbs+nsoKtd7S5jHYaMZyT2SW+p1QR5mYPQrcp1LetR9QBdH6IGnW1SfU31HieFA7TGUnkNcCCYJ7IuNPDQPQXgyZ74Velasp1BtbtjGQum01oBljpbHC0fKJE1IyMSZx0UFa3O6YBIyoXWwcSHtkdZVatpVtvLWNAaYHRKzRrNzoDAQBl0YVaro1uctAaRwAOqrVdJpUwTU2wOkLKvjbNDgS3n6Vzty+m152EBhwFXt6oLnFsO29T1TK9y84DoBPRUr0OuKL21B6hwVzdxSq03yJhOo1nCW8yp2ueYMlS1aw/LVQ48NXIPeQXniThWtpbb7hw5uQpH3IDS6k0Da2PnK9O8DeG7zxKxjbRhayPUuj8U/h1qWh0BVHqHcBcNWLxuY4HGDKimAeidEEECMYKCe0QU0yDIx3ymkCfeeJTiIPykcIHOVG6DiEpmRAn4QAJgqJ7YJECfZNgGY6ZTHDumuULxMRz7Jo5zyh2SR7qGt9Oey4lEpUJUIQlhLGAlAwlASxCWEQl2o2pNqIU1rWdQqtcCS0GSO6vX2sXFywsHoZ7c/qs4uJBJJnqp9MkFzm8xJVxh33Ltxw5dLoDvTsYRh0j3HZdhp94a9FoGHj6pWTqdY1KwaHTHRX9NpupUm1HtJnDQeFt2drVrVG1agcNrevZNfUq+U+oJA6ABO06lUqOD6jSGxMnsnXupeUdjGuIEiQJwst+pve8fww3PMcqR9Oo8DjY7OBwrFuKlIhjZnuOq1rCnVD/wCJuAcO62m2jmvBJmRETj/OFbFIB3qESJb7FWG6cHgHE8gSrdlYimBt+s5IA6BaHlnaA4eqPiUUrbaeQWxzE9EVNOIbLvrKrNswxrjWjtPPCoGmKdd5a4+WPbKpXF4A8+WN+3BJ4WRqV7WrMc1wawnOFxWo06z6ksJMKh/p9zcuGxr3N4LlrWWl/lD63SYgglNurCHE4HEFVDbVCx2xpeOpUNbT216RBEOaJOFzt5YGhVIaCR/RIwYAdzzhU7+qGNMuEOyQubcQ55LeJwr7ZdbujhglVqE130msHNQCPecL7Q/CrTbTSrGi8ua3fTDjxzC6bxXq9r+TqtqBrqYaZnjhfLWvVKT9UquoNhm4lZxJyTjomiSYIwncA9Y6pncFGHEE9OEDJ4P3QOJnB6pHRuDhMnogHnv8JSIgEc+2VC4Y5wE0ggAknPdMcIjufuo3CQOTCa4QDJUfBxx7pHdYGVFWyBK4goSoSoSwlASgdk4BKGpwCdtlLtQGJ23sjYeyQtSFvstjQdEq6nVIpj0tElWdS0b8swtLSHDuFz1SnscQVNaOFOmZGSnhxbcMLuHLa0muaTw9p9LcrqNKrCndVs+kgEYnlammaebq6l7Sdz+ByV21pozKbaZrGNomCOPZaVHSLy5JZUYWsdgiOi2LPwo7ygwMEnq5b9n4RovohtdokiAAnH8P7SoCC1m09CM/8rN1D8NLcseKAHpEQMLlrvwpUoO8qsx4aOXBK3RPIE0pLhkBw6LTp2jX02/w4KsWds03TWEANgjA4VnULFwp+hpjdHHCgsaVXzSyq30e3fouhtLQFwLGgenoD6lI63Jflocc+xCsstIa0bQGiDA591DVtxTfuc7HYdvkrDup8x8Haw9B0CoXdBzw5gM94PCpG0GzYAfMAz7BY97YGoHMYR3OFSfpXltD67C6P5QZlNOla1duNHTLPy6UwXHErS0v8Lb6s9lS/vS1x/lbnK6H/wDTyjTY5tSs57m9OhWRdeCm0fVRLj0kH91i3GiilVAe0kgfusbWNKYaLqjGiDgyOPdcff2m0jyxgD1LmdbpOYze4ek4aVhtbiYwThTtJINM8EYT9OoVG1dhw5pFQfIX0z4L8Q1HeHLZz8OazbJ7qx4vvnM0GXO9dQfK8ae7c8kzMmU09I65SZ3YzP7pQDBAEogtJnKQfV/sl7Z4SgSMtTCYcfhJBJCU+oSo3AO57JhM95nCaQeOgUbhjhR8kJpGTj3TTxI69FFVEj7LiEIQE4JYSpQE4BOAwnBqeGpwb7J4YnCnlODPZJsSFiaWdV6R+DdegNVdQrhvrxleg+MvB9PY+pRa2CNwgLxTxNpAsZqHgniFy7amfYlWz/F4cAAtbSmbhJBLZ2iPhdLpLjULAGwQIJIXovhygPOY4TO2GiM+5Xo1hpTaVIbzvquiSc/aF0NhaHftcA50cEQtam1rGCcCMD2CtB1Gn6i5ojBkxAUFTWbGg0uNzQDc/wA4Ulpr2mvoucbyiP8A/Ywoqt7pd4Y82i4//IKtcadZXMGgWA9dpnoqD9BeajjTILT26ewUtPQSyqHFhIjhXLrTqnltZHojp1WJbWJo3ZDgDJkgrdZbiC7acNj2lU7xpovhol5dzP7q3a09wAeJjKh1a3L6TyGwZgknELCq2D7ql/D4jMeydU0siiHNBNRw246FVaOjvpuc55w5uJ4lYuq6loGherUL6k18/QDJWA/8UPCtvWllKtXA5in/AEVil+M2hhpDLa4Y0iSAxXrT8Z9CrgBwq0//AJNXRaN4+0DVKgZRu27jja4wukr+VXp03gtLYkEGTCxdR09tbcQ1sgyCRyuO8QaY573Es9LsDC8v1y2fZ3T2EQ509VyWu0HVbIgQ4sGCubr0tjaZ6Qq7nP3FrMrpPCuj1L26aS18H+Y8L1xg/wBNt7a0EgQPspfGl246bRZj6eV55GOs+yCciTEpg5HdOBHvmflIfhKTOBjGEAARtjPsjiZmf0SOAiOiBBOUO+knj2Ub5LgQcdE3t36Jjus9eyjcYHPCZx79khGZ4+U2BIjKirNJDiG4gzA/quGQhKEoTkoTgE8BPaFI1qeGxkqRrU9rAn7MZS7cYRsTXMTS1b3gWv8AlfEVs8cyvpq8vbd9nbivGx1ODMYK8a8daY2vcVm21IVBBgngRkx/nVeL15pvc0jIKmo1AC0nIHK6XRS2o1rW4dzA6LrLCzfRDHdZz+q9P8CW5NUlxB3DL+g7Beo2lBrQMAAgBscD/lXbhzKLBwIGTGV5N+In4sN0u7fY6JSFxct9Lnn6GH/deS6l4i8W+IDUqV9SrUaXOxjtgCo2ej316S2tfXL3gSZqGIVlvh8Gg9w1KqIIaG+aRJ9kyj4f1B1eo2y1Sp6O1Uq5p3iPxR4fuI/O13Mach5JC9m8FfijWuadKlqTWB7vSXjv0XrVhq9G4aCHNcIx7LRcWPYAIk55WWLRtO4c+BtyR1yrLKe6m44LR9sKpUoUzV3PI7mfZSsptjDhIEQOgVTVJNMtJloGS7oqtg2nRpCSGk5kgyqWu+JbHTaDnVqjW7G9SvH/ABD431bW6tSjprjRpHggZa3uSvP9Vtbe0pvur11S6rclzjIn2XM3+uimG+XQp0gRBCkoeJLc0Xj8mxzyzaPY91Lpt5QvaL2G0c54zLeyms7ahcB7rarsqs/kmHBdn4G8Y6rpOp0LO/rVa9q8gDeZLPhe92d024txVY7fub1wqer0qdSiS6Wk5zwvHvGFq78257mgweq5N9qH+gtxHXAXO67aGnSJ2iW+3RYFBm508dQV6Z4Iq02aUx231OdtPut3Un1DXsZcct+o+yj8VVSWsYSdoaOq5WMoMH5jsgRI5+CgZg8GIRwA3hNMHMz8J5EHEwmmAN4zCWRyeUNHCWY4/qonZ+PZJ16D3UfxymO6zz7KInn2SkSfSmQYIBhMe9zAYJBjkLhEIShPASpRyngJ4CkapGjCkaFKxqkA7ZT4xlKQOOQk2wkcMKMiFNplU29/RqNwQ4ZXu2o3TrvwlRuKb3E0wMZwsCwvW19Oc+ASym6T/deJ681jNTuG0zLdxIKqUTkhdf4fobarDBwB+q7Gxc91fpyCT7r2HwbTFKzY5oEnJiBHuu8pVYYxrSByRP8AVcx481Ktb6DWFEgVqnpa4H6Z6/7rwsWdtYhlS5Y6vdVz/DpMEueff+67Xwb4IrVGvv8AXdpccttmfTTHueq83/ETUqlHXrq0sAbe3ou2Oa3BPeV57cavcl5DKjgwHiVtaDq9f01WPcHUznPK9903w/aapoFHUKTJdUpglrupKx7vwrUt6gfZS1381LrPsuq8GaxXp25pFzxWo+lzHcr0DS/ETagG4w736raZeMq0wWkbSOArDKzTTaWcREd/dZep3TabdzY4jPCn0180pe5xMAzPKx/EurU7VwY10kHJPZcDr3jB4aWU6rd5MCD0/suA1G8q6ldAPqB1vTzUqdz2W9oejfn6jGMhtAuBhp+oe6o/jVpRs9KszRohlJr4dtGPZeF6jp17WrebToValI4Dg1R2dhdUawNe3qMaf/JsL1T8G9IF9qV3UqU91FgDcjEro/HHhG0ZWr3NlTFC4iQQYBwuT02qzUbJgIDb2i6XHuvavCN4aun02kncB/Rat9WmkdxwRIx+y828TkV3VBn0k/ZcqKe58ic4kmCPZV9Y0wXFtWa0BxAgLz00nUa5ZHVeleCtHrC0owdwgvaIxldbXtGi0YXbi9rj6tvHsuN1qu6pW2mIGACssyHSQlmCCDOE0cl2UoGRCR3pmR8CErMuPEHOEDjEfKSAIPdBIiEjTIlPIBESo3GMAc9k0z0jCY6SYCY/glRnOIg9Eh9on2SHBO3KirZBnmFwiEBOCcEqcngKRqkaVI3hSMjqpG8ypW4T5xKQ+yUxGO6TAHuoncqOdrgV7B+H9+zUNDqWdR/q2xkq7pmh1KbbuhTaCZJ+y8Y8c2NWy1yo2rT2bsiBhYdpmq0dyvQNFo7abDGIXTaNRPngAkyd2ByvYPC9Vj6LRJLQAJ6n7LqTVDRDXiYjC4jx691Wi1jcnGPdec6drNtpeqVq2otFSu9zaTHDikyc/cr2rw3Vp6pZb7fb6odI5d/kLxr8VfAt5Q8U1Lqkxxsrt0mpGGH3WBbfg7XvK72ULsu2gOeQ2QJWZS8IOo6r/pWl+bc3Lqvllu3I9z2X1R4Z8Pt0nw7b2r+aVENx3XmnjXxFS0e4qmn66jXQGxwsm21n828ahZ0xQuafqdTP/wDaFq2GvMuS54/huJlwjgrqtL111agBumDBgrp7TUd1u13qIHA4Va4umVqfpPqJ7qxS1DbRIL/S0RMQvHvxB8Sv/NVWtqCJDZC8/ubm41C5YyjhvJcTwszWNYpMmhSqOY2h6QP/ACPUrsPw08eWdrfUbe/dtbEb3dCvea1hpHjTS3Wor0qtF7OhBIPyua078NLvw5cVj5DtTsQP4NNsS3MrlL/8OPEeva7dOFi3T9NrOAmuQSwDtC9D8MeE7DwbpTqFJ7XeXl9R3Lnd15H+KHiyhdmrp+kvD3ud66jeGhcN4fpmhf0iHkTz7r2Hw9eMoUgJAnJz1W9Vv21aWHbjkNbK4jWnkPd5gIEkYE5WfaUGPlxaZcYAI6LSoWrKjKg2DPbsvNfEWnts9XLmtlheB+69h8Baa7/R6VYhsEQP8/VS6/S/LUbgPAMx1XlN5U313kZklV5yQ4AH2TTJAnqlHMgwgmW45TTIEHshsxKcJkTCToIBwkeQ13E90DInolOYzEJvUZwU0ngR7JvT36ppAhROnlN6yeiDzhQVjFN/sFwqEqdMpwShOCcE9qkaVI0qRpypWnMJ4KdM9EpOAR1QTnATXGAonlRuPutzwfq79N1Jha8hpOc8r6L8GH89FUNG17W5GR91xH/1CeHbenojbyhT/j0qoBd2b7rwrSrffeUABMlelWVsWW7WQ3c7AwtzRmFtXa4iQAJ9l6PoNSk0Y9JgFxJHPZbV3f06bT6gBxzGPhcxqtwHgVA0lzp27hwV5nrGluq1a7nsH/mMytXwL4x1Dwvctp3VJ9xZE8HloXu+m+NfCviCzFG6r0AKoh1OpghQHw34apOc+y111rQeZc2lWAn2lQM1LwD4IL6ltXo1bqodz6gPmVHH3PdcJ4s/Fm8v21aGgWDmMdIFarOPcBeO6lS13UKr6dao5/m1N7sdV0Wj+H9dbcWd3dVXmjbtDKbAIEc57re1TbZtbcAhrqkkhuf1SaBqm2i4E/UMSu80jUi23AcXOYBIHI4TX6v/ANSYJH+yq3mt02bqfqLnguHsvGfF92al3Vg4BwAqel6k1ts4Hk9eq2bbwxZ39A1zUBqP6FQUvBbPNO0tOYEDn7rotO0HW9HqefpN5WoxEQcfouutfxA8daYBRrtp19oBlzJwn6h+JHjKswt/L0KTuZAK4rVbzxNrdQjU9Qq+VUlzmMMBZjdCpuZtpsLX87j1KgtbN1G84O4YJhdVZVHmiAG7iMCD+ys2bqpuXOc9wLOGzCbevFQ75IAPU5JU9rbtDmkz7rXFHzA1xe3MEdgvP/F1pu1KlVfPkh0x3hekeEb5tDTbagHNnbntk/8ApN8XVQbCp1nsV5FVM1jnqUycZMe5RIiTyOqaCQTJjqnY3ewHRMcQTASgmAENMRH2SgfcpKhEZwThNHMyZ7p0CDP/AKTCJPTKBDeI5wBwmOEGQZhNd6sFMweCm+x4SGIwoq2WOyOCuDQlGVJt4Tw1EJ0JQE8YTmnCeCntKka74Tg8JQ//AApd/ujfj3TS5Ruco3OS29TZXY6Ygr6a/B3UBU0xm47towJWr+JH5fVdIrW1Xa/cxxLSfpMf3Xzf4X06qdZZRqNg0nHdPSF6EKQbVicNiIytDTaYFcPDTkzjjHC6iyqvoVZef4bRuGJP37qzVeK5NarVzEhvYe6qVbkVqLGhm1vRUqmiuuKjXw0sdJPfCs2fh177Z/mtadgkcZKp3Xgvfc7W0XNkNDQBBM9VZvvw/bbse81KgGB6ieVs2/gHTrVzHvpmq4tGXdyrOo6RpzA2nRtQNg6DkrI/J0LR4dWZSaMO9gqviTxVSp2wt7YNPQ4z9l5rqt5VqsDBUkEyRyp9JuXNENEgjk4hdPpOpvp0qrdxHfKS41A06mTP3VWvqjqrXZBxhcDrh8y5qu7rEoVDRqw76V0egalWLoY4im05nqu50i8FQBtSA/oux0K8FeuKRMimQM8LsabKdwXOqsZDwGw7mFQ1TRqFwXOazJA4PRVLjRKQ8rZT2gNLc9liahpbGQYbMSI4C5u+oNoVhvYxzzyeyioHyCXESx2IAUts8PqPrgw2Npaeh91YDQ4AjDffGFYtaeyvJzPTlbLWMbb4IbBn3Erj/EGn17qo51Fm/wAkS6TxlUfDmp1GXXlkwAc5XSeI6rq2mkuJBwB24Xm9UBznYkjsmwegzyhx2j/ynBhIDk7oj2SAiT3jhB7Ez2ISCJPSP3Tj9k76YJUbjJyMSlBH+yB1JTSY4SCOnTlIevCY4YJGAozjjg8JAc8JDz0nChr+kOiOCuEQnNUgyE9qd8IiEowhOaU6UocnByduCXegPSb0hqJjnJhd7oa6CF7j+Dd+WW23cIB47rpvHF3FMjafpyAvPNI08vuqmoNw0na77lb1SmBUdLMTiBMrS02madQCAABtBOSte38s1HOJaQBg8x0KfSt2mpWdBLnBs8iO37qrqlyzT7YVXNBbu2sB7rotOBrW1Mby11QDeRk/C39PpNqYIbiGgH+y37e1ptJfU8vcBgdRClvaNCrTDXBpGD7Krd1LanRbjvhc9qV/TDX+W1pHJMrhtfunZDNsOIE8yuJ1Jh9VVxd5jsHt9vdY7qG6oCPpGJWhQo7D6QIIyFcoOLRG3aYzPKrVQ6oS4Egjoqly4g4OY7rE1Cm4+odeix69Ilx6GVpaJWZTeWvH2XaaXUIe3YQzdzPVdfphO8APAAAOF0VvqdSg0tkOJGM8BWGa6/dtcAJByFVq6q57KlVrz6gW9gPeFi1741XE7i4jpuWFf77isaz2kFuNqnpU3+U0PBbGYlPdbN3uAwXiMKRodT2mAWtgZE47Ke1Y6pVpN8yME57LZqPZTt+PXt9XaVhaxqLNO0G7ruIDqhhoPX/hcL4ZdVq3Hmlvp3dF2+sx/o0k5iSYXnbzDsGDPZIZcQDCR4BMkDKbnqc9JSyOBgeyQkx0xhNAx7SnTDfvhK7pJJ+U0n1YMgoaYPdOA9GZ7BRxzJwgHtKa4wDwEnJHXqoj1SZEH9EOHJ6KGuDsIERC4NA5TgpGp7U4JTwklEoBS7kocjd7pdyN2Eb0hdJlIXI3Sm7kgdlem/hjebGO9X05juuy8T3bru0wHSMzMrnvCOoMbUvLO4dt3CWz3BXVhwqNEBoPspy8MDHgF3AIiCVo06MVgyYJEx8K85ziNhIIJiVV1bQaes2jKVw9zGUXtqEjHHRaWmtFOKdMehnpa/uFdN7Vp0nfl81YG0REfKnZqNaqP+5JnOCAe8KSlVvKm53nFuJJ7KtXq7aYe+qasGDnkqhc1vNaTswMAZELIu7QMLhWYQ9vJGQ37rldYawvLKLSQ0cnosJ1KHgTmeyt2lIhxEHaOJyrTqLy0hpGSqta3c0w2YmI5VSq0PExBAg/Kxb7cHOBHCzvLD+RlLRpFtYEAhdfpReabXQA4cE5HxC6ayqVC6Sw7iZ28K7TqFzy7JIEZ6J1S5e0GG7i3iUwVDXY3aC2DET1UootBYahcTHTqVZZRptaQ4BwccSnljS0tLADGDKrXFu+mzDvSHECe6YwNbJ3YbPv+qs2u2oQcbxhzk7Wam2jTBBDiYnvx+y4TVKb9b1q2sw4toA5aOOey1zaUdNu/wArTEkkAALT8TsNHSmBecuHc5PVMBGQBhBPUFIHGOZI7pXfSIge3dI7meUZkEBKCMRwUgycDKQzHb2TTMApzsTE46cpgd6TIzKJx0SuyMzjooz7c8KNx7lAM8AlNIAzJ5UNz9LsGYPPwuEQOU5pUgT5SghKU1IShCWUk5RuRJRKJlBKSUkoXWeBrs0LqJwV6Xp+pUHOfRr/AMwiSeFx/iK0NC+dWt3YmcLvNCuG17O3eMvfTyOkro6TGNDBhzeQFA4/9WSHgv6dlbpisYa0g1D+yvUm1KrfLeS0kcjr/wC1adRPl7aYJIGZPCgG9rtpMuOOYVy1oHaDTdDiIl3DVZDHljmNJJHUDn/hQmxex7QyXOGGtASUrRzAXXrIdMgc/eFmazb1alQ06e5rBOFzOoWLabQPSPTGOqwX253y6DI+ysUqYYMR8SpK7MAN6npwivS/LuaS0SRyFl12MFUkgEE8ALA1UsbUAGAVRNLAcJgnp0V6nbt2B0S3krf0KkDQ35jp8rprei52x7DP/wCUzHwtQWjxQD53dQ0iE+jYPOdm3Kko6eWU3lzYHQqL8ofMnYQrLbUupw5wcDyP7JXW7nUtrTxzAnCb5TXbWvEGMRlQ/lm0xUFMAgtJgjp1TbfdbNBcyWuGZHVZOqOq17jyqA8x3EHjurnhLw7Up6hUvLxsVIxP6ha9t4cdda7+aqgw0zBKzPxMDbWi2k0FsjocyvKAe5mfaEDHASOJEjoU09px/RByCe3ZLw0T1SNMcHonNk/IRjp/6SPOMj2TeoB4KU446c5TJBdgZ6Jd05/ohxgR+yaeD0lRSDMfokA3dYQOgMjChrn+G4dNpXBoShSBOCcEs4TCUhSSlCWUiEkolLKQlEpJRK1fD9c0b1hkcrq9SuHtIqU3Q72V7TmV9Wsy0AuqDAIXS+F6dxY03W1wHNeDLG8GF2lMioabzADWZj5yrdvasdWa/aQ5xx19oWq3T3NfDDmZcT3Tn0KlNpa101jxjAU9K3q7S15BAyQOqs2+nMFRz3yJGXHMrS0/R20yS2TuyB0/zlaVO0o0/S1vHII5+6qVGAMdBh8CNoghUbohzQHtAE+meVn3lMeTNPa2DOc4XK6nSD3yXcTMf7LFr226XmCOg9lWrURTHo6A9FSpVXb2tccz24CkuXkmO2ZVAwajhOPbusDxFZ1Xuc6mDtb1UWmM820ioczx1WtTotI2R9QgLY0uzbaURRYAYznquk0loZiST1XQUS19JgAwcRMFaFKjvIB5d0GYCs06dJlAB4PMIFGiabc7gDn2VGlRY+u5rWkhh8vPVS1LMTt8sweFSuLFzGQHbSD6T2+6reQKdR7zuJaMe49lTvK/ppgANAOZ+FB4eaK2qVqzvoYIB9yuvdVYGhoc2CRhaluGtILRIkgmP8yvNfxZrNa9rTAeczPHsvLBztBx1wlB9PSeyQwRIEpMOweuEnVJ1GcdUAiIAynBxjCOpJSGRnoQkH+fKUbdw7dU15ESADnlAJnGCEpjBOEx0nt90yG4GZCb0wkk7TM9gFDc4pOHcLg0JQntKcDPCckJwkTSUIlLKSUBASykQhCRWbB4ZdMJ7r02hpn5uyp1W+oEdF234eaZTtaxNVoMZEjhdH4ss6NJ1G7txEHb7qPRXNqNBeQW4Pz2/eV1GnU3NcAQ01XZ+nDfYLWp23ogiHF2AOD/AOlMLXcZDRBPMc+6nfbNdECGkxhWfypDCHAbIgEq1TqtpjcIJ4Ec8KKvU/huc2NpkR3KpOEUtu8AnJIPv0VKXPeC4AtnAjgrPvafrgAEbZIA5KwLmgHA7Rnosby30w9zsjM4WFqFQtJDScDI6rJfV2VQ4xhWH1pjZ6yee0JKbD5hcRE54WnbMoPtnUqrA8kGCuUu6bLeu4U9oBPH+yu27Q8AA/C3LS3LqtMxHVdJp9swOcA2HTK03scHbmsJ7Aqw11RxbJd7mePZXHBzmAiSBkSeylt97SA0lrT14/qkzRrO3D0/7lSOqsFA0yPSQZnuoHPpFu0md0kE/us25c0ukvjeMDplc/q25jo/lJxnCzrWrVpUf4chziT91uaF593dg1HO2g9F2n5hlNopyDsHMrx/8Tr4XOqFjHAx/MOi4kzz0RxiEhOJ6JrZ3bv8CDIcJPKDPX7Ix17J0QEZjumu6YRM9AEsEAnEpOR3zyhpkdUhnoIASPJIkqM5+Sm7ZA7FBwOx7qK6afLdxlpyOFwSEBOaU4HslLsJCUnVHCJQlSITm9UiEiJRKErXbXA+69l/Di8pajpP5ZxmozABXY0zVtcMJ9i1LquoOrWb2Fxce3OVY8P197HCZMCM4wvQtNEU4DhMDMLXpNa6m0ucRu7ngdVYqkUaMgzOBAymUq7BTGzDZME/uqdTUPPvjaAOa5omOkKyC1hgcgbZPRLVezc1rfSYnjj7KiHMc17i9u737pziWW/8Foc/ucx2Kz2Mc57w9pJnmFUuKDgBidv0+y4zxDdMt5YDPSOy5G+qio1zjg8xPKya7nVQBJniFfsf4DBuO53KmrVzjsMqhcX72klsgfKxbm78yqSTJJhWtO1NrazWugAe8L0DS6YuKLKjXyABBXS6fak0BWHMYg8rRZSqMbT9BaTkjp8qWk0mox9YgAwJHQq82mHUz6CCevCUUawLhuENIcOpA7Iq0XVi7q+mOVHTtneou2kH1Bv9VT1YNYxoY0hpO0gDkf5/RZ11QDau5hDqcS6e/suc1WqatQCm0mo+GxlXv9LqNoMJEgf2V+yH5Rv8MA7uo5lUtf1g2Vu6o9w37TtA5Xk2oXTru4fVeSQTPKrtM9JSjuCkBzCa+JIBB7Iw444CQGR7x+qBzHEe6eT90hMjBTZMR34yiRAlE5GUA9UM9XIkSjgxwEhMz89FGT6QOybJ6n4SETHAUVyCKbyMiCFwaEJcpQgoBhIhCBynSkQlCAUiEISpq3/CGuVNF1SlWa6GSJC+ltFq2Wv6W25tHtc4j1NxIULPDz6j6gggH2WbpLW21/UtnA+Yx8EFeiaad1AsbzzEELatGucQCTtA2x0KddNdVreSGHa4by5p+lvt7lLWt2VKlOiwEbcmMgfCkp6f5VcVGD1OH6BJc25du2ucDxKiqUmtLWhxDuJacA91WFs19QPaYkxk/WfdSii/Y4BsRB3cyeyWnTJc4uG0xmTnK5vxVcmzsqjmvJe0QMLxDxDrDhdl24unmTws92oirQpjjvKG1wzPUjkq1YVHVHbj9IxjqtS5qAUjgAxPdc9eViXGCJWLWJk+6qCs5lflesfh+785aijUPMRAlerULAUadINb6AADCuC2Hlu2El8KNluTTDamHAwY/wA4Vlv8CoGmJB47BO8xh2kAZEbhyQq77U0zUqAtduGcqlVrOa3bSbuEcjp9lQuqlUUSagJcSIB6LMvbprKZcMGIj/Zc2+4bb1fzNVoc2mfMM9YXU2fivSL60ZvrNa4ADnqszWfFWnW1A+W4PfmIwvNNb1irqVZziSGdAFlN5JhL3PHykPT0pC7Ig9Mwm45PTCUlwOJhNOQR/ulaATEpwGI4hKQZEEZ6JHZb7JgMfB6JxMfCSYCcw5BjHZLOCYwonH1dimOjlJxETI90hJ5GFDcn+E+OACVwiEhTmiT8CUIQhCEIlEpUqRCEsGJSISIXT+EvGGoeHa7XW9QmnMls8r23w1+Mul1aIGpNNOp1cAlstbtNX8QXV9ph3UHQPuvRNGc2o+SYJHJPJXS2ZFOnNUuLmnHzCvUarSXbf5u39lNTa1pL2jEQYTqrgyg0MGTmOFTNWoNsty4bg3hRva44c3/8j1JPZVaNIGsYBcT0mf0V6k0CnA5GOPsneUW27nESYnPK8y8eVnU6Z4cSCRnleFas01KjjkycyqFNxDIbmFJSrOc/b0GMrb0+r5Ya0glar6jHNjvHAXP3ohxLf1WXVbBH7qFtLe4Fet/hXSIa0iCwcnrK9toW3m0GubHEEKMUXUxsTfy7sFpIjlK+1dUkPyQ0HKqXVMwN7XNa3GOuVWu2Oc2oxr3D+YzBBHZUG1G25eCGgdIE9FRvahNIukSZyOcdlz+rEy2n/KQDnrmcrB8R1G09Hru25cQ0Hicrz9ryw+nCUuc6dzic9SlGCM4/olkdevCJJk/eEkfZJMg/qmiPZKQDzjsgiRkCOENOeyd0OUfomv5AlNGXDCeMAdSmgZInEpRIAgiEjuOEkxJ68BRkgg8zwU0mCUHCiuAfLdnBBXBpUhSgwlQhCEIQhCUIQhHCRCEJZQCRwvVPwVrxXuKZeOZgle+afUfSNJrgA2QfkLp6D2VCHSS2cDpKu0YbUpuYBiTI5/yequV6vlNloG8HIGAApC47WmNxd6lG4tfVZukQJmFBUipSc4uw52IUFGmWF9SBtOAT2VmgHQHAbmgCGjqf7p1zVDLRxfDcdcQT3Xmvi421Zrm1CA7ZAJK8o1HRnOLnMpmPYcrmrrTqlNxBa4u9gm0LGoJIELW0+0e454jC06lg6oyBP6crPu9KqgTGFlO094e4EZ4Vqz0iq8wGyJ6r0f8AD9gtRs+hwdJleuWF8ynTaC6O8laRqtqBpIO3EYTKpO0uEgR0+eFWa5r6BlhaWnryVRv6pbw7jgdVlXNbfVeeQOc4+VmVqrnMLQANxmSePdZl7VLnENna30k/usW4qGvVLSDghrfZc/4zqbLCjTYcOd+wXExjp8JwiMnPunZ688SgBLAPBz8pHDqSkd7fKSM45SnAPdISSZKG5IMFL3xwgwY4SGYgYCQcJRO6eiQuzwEfGAnT26qM7oMdpTH84TTj5GUhJHP7qOs+KFUdNpK4UoQhKjnshCEIQhCEIQlSIQhCF3P4V1wzWajCfqbPzC+lNOe2vStahBG5oaY6BdDbOBpHado6H27wrtC4dTLnObO0en5VptwyowlxBqQCMg4TaNWq0VAXAZLgCenQBS+e17IBHBBkxP8AkprHBxa1kbRgNPHurVLY9pH7DBQ+o2i1zzxEn/j9FzGr60x7qjJcI4krgtWr0rq8bTqvPqdukx0K63TtBs9Us3m2e2oW4wQuf1HwW1tYDYep9lnVfBjqYjaYTrXwjUYBuaYHMhXm+HiGtimYHzlVbvQKjnlppmeJVEeE3PrtIZkRAhaxsNJ0eox+qXNKhtEhhI3O+AuKfrtBmrVn2jool/oMRAXU6L4hL34fLfcrvtL1RtwA0ukgAc8rXbcBwLXH0uiYCgruptoOzkGJmQsy4umxuxu5Djysa5rgxztJ4I/ss59RznEYMdOwVKtVa6nugiBu3dSs1lNzHEBkk4A7Lj/HDyK9CiI9DMx1K5cfqUoiE5pOAQYmcoByUvWSOAjM4+UciUzMZ5QgmGob9XWU50kfsUOxjlNOEjTkACZR85+EgmYSjk5H3RMAjqknB7qFxgFMmft0ROckKK5l1GoMD0rjHNTSEkI6pfhCRHKVCEIQhLwiEQkQgklCEsIC2PCd8dP1y2rSQ3cAY919S6Lcb7K32tlpiJ7FdVbVGttQC0vLRweSpqVU7nmu07QBDfeOFZp1REmAwCYUFW6yxrCeZHv7p9Ws5zmyWtn1cfurtrXAcYdJAziAE+rdODxMEu6A/wC65TxNrwoB1NpjYJcJyvPb/Wn3VSGl0jMTyue1C88ypuk7jOU7RvFOpeHLgVbKq4hxksdkEL1fQfxAsdaoNe8incNEPY/v7LsNOrW1/TBpFjjEkAjC6GxsratSG5rcY4Rd6ZQFOWAEgzC5rUqDKby4ECBOV5f448d2+ktdR01oq3RGHdGrx65qXup3T7y8rOqVHnJceP8AhDS9tyGuwwDLlt6RcVaT4Y/0kzC6zRtZq0Kzf4xB3fSeQu/0bX23TJe7c/k91qvu2VWtex0wcA91m1LhpDopxJIJHQLKfcAEtpsgADKybmsRcECQx0RPUIr1WtqPZE4APyq1dzaRYASTMmcGBwF594rrirq9WAC1uAQeVijPclL0x+gTjnoR/sgSPcJxd+6MA4SdcAHoU2QOQEoJ6BEmTxlIDjnBTyYEABMIA5CRxEYTQYwl3QIKbPbKUGM8hI7OQU1xPRMIxiZUcz3CXBBjICiuD/CeR/4mFyz2Z4URb7JhamkJIQhIhKhCEISoQkQhCEJU5h2vDh0Mr6W/CvV2aholu+XGowCmfsvSbf8AgUqjyWvdGGx0/wB/lJcVgxwLTiQA2Uxl1Uc4NBlxPqng+ya+sG3DnuMAYH/KmbcVNweyYjDoWjZtMAhwBcdxzwFi+I9Xp2Vu99J4NSNrQMwepXmt/dVrwlznD+JI46BYLhUptc90bRMfPSFmijWr1g4uIExMrUo2Ew58Fp5PXCfa6NVZV3UC4Oc4HB4XpHhT8zYvoPD5PDwTz/mF6/oN0x1DODGVbu7qnSoEvw3uvMfHl9XuKRo2gc2QZdK8T1XTXC6e5zC87ju7/qqzrfy3bfLmkRMKB9iHHEgu5U2nUyxrmBskDBA5Vry6nnBzyQByFs6TdupPpua8MZORxj5Xc2F/RrWhe1xHbaePsnVX+hgqTtfwduVRuKppuhpJD5n2HusyofNf5jmuABB2iJx2Vq5Yd3p5ePMk9B2+Vi61dbw+r6vSyM44HC82uKhq13vPLiVEYkgyfdLMpw3EZAS4DhHKDjHXlISMx1QfcQmky7KOvP2SHkIBxgx2SggAf4UhMHEie6aXY5GU0OM4P3SuMOyU0k9Eu6cdUE900nEZAhRk9sJspAYGOCorkjynT0BWJVpclQGn7KNzPZMLMJhYmuamkQmoCVCEIQhKEJChLCRCEvIQvWPwJ1ZtDUbiwqu/7olg9x2X0NbvbVtnU3N5I5PuoK7djCGCXk7mkfuqrDUoueS0iDE9/Yq0C2o8lsknkHp3V+2ZtBbw+ThF5WYy1qtBc2GmYH7rzTXXuurqHl7mkSG9x0WfSoVqlICBBx/YBSf6WPIe/lzZwRj7plHTh5lJzacZkhXqtrTp1QYjaDI7BaOnWvmVmsbu3OAIjAXZ+H7ANLRVaZaZLoXY2NMUGO2gxyMdFJcVBWDGuO/cMDoYXJeIqLnUJDJdknbnC891i0Dw5wxjEde6xX2zajWl7PTBBB6e6PyDHgNYA5vMLQs9LcwBnlbWlpIIExnupmaIQxxBIBH7z/7UdXSXANFFoJa2I4x/ZT6c38o80nCATDSOCt6sNtMAO+nG7vhZd5UDKRpuGX+nd26qg9720mgkSSfUfZaL3E27drCXNAlp5hcX4uvG+RUdIDidoaMQuG6QZhEmRCOp/oE49Y4HVKCRxhJOR8IkjOEjnzymTlITn2QDkI3A/CAZCRxM8yOyaXYKYTLMo3Dt90bo6oDs5wlcc44THEklRnMyYTQc90TMyo7ozTfnlqq1qUBV3U8fChdS9lG6n1UbmRKjcxRlmUwtTSEkIQhCEICVJCEIQhKELf8AB1Wvaa3bXFuYcx4K+qdEuDc2DazXbjAd8FaFJn8WkS6ZBcR2HVLUp+U0l7sbvS0iEyxpim14aTsB9IiSVqWlLcRUIhhGDHAWd4kaXNYGHb6t3z/dY9PSm1a7WvjnJ74491rW/htleWkQ1gkEDqrbvD7BbljWls4j/O6rv8PttqRIYPMJgFyoXOmwYY2A2Q0TkqzYaM6iHVpAqNG1uP1/3XS6X5YoPDQIDlfva5tg2JAdE5VEalTYKTBJaZyTOE64qUjavqsIAPP/AKXn12Kf5vYGENHEhZFfT/8AqHAFzy88f8rMBr2Oq0qdxbxTyQ4dV3Oj17W5a1mzMrfq6ZTqBpY4zgGOCSVm6hpm2k9rBtkfUB/suavLF7HNFCCRkTxjkQqX+tl9d1Hb6mQIT7t5qGk18QP5QOpVGg9txrFSk4GnTtw0kmP5hhbF28tYfLMu2kdpC8n8TV916WTlmI7FY04AjhIDnJSgEfMpWj+v6oBSHOccoLu33nhI5xGP6JkyZ4SOPZIXSICAeZjKC7lNLusymudHP7JgdB5+yWcJC6HBLOBH6I3fZNkKMmTjlMlKTHKiuf8AtPg9FZq0pnHKrOpZIhROp54UT6eeFG6j7KN9JQvpKJ1KFG6mo3MTCISIQlhCCkRKWUFIlCAEQpqFF1V4a3qvUPBPh3YwVarM/C9R8Maq2hcfkTUE/wAk/uF3dBxqCQyQ8AT8KW7tdwa6n0I3ZwPlQsYzzau4Fp3dO8ZWnbBwBY1o2sZviMn2UD6FS5FPc2SXTBOR7q5ZaaAXP2guAiflbWnWzK1qRTAA+kgFNuiaLYwSMQOgXPXlarX+lkNjDoUVlQ31wHlpeHZkrRurR1VlOXhreYKVlk5lMbHggmTHP/tZWvWt6+2gOMk59uwXPaXpl9Wqtp1Hu2tOCunbaUbKkRXqSOCD1Kwb2pa02uIDcmZJlUjqVGgNz6TCemAoLzUaN9WFSvbsOxuNoTrapbUnOrAsY1oguJgDuCuw0HWNOr0oZe0KryACGOBhbNe3o1bZxbG0DH/yXM6xpe6k80R/GLMEnBXn2m+Gb6jq1W9umkMcYZJ/27K7eW7jU2tcJDsACZ+/dW6FtSG9z6QYX/W4ckgYXN+Kr3yaFR7XOZS2QOkleU3N0Kldz3uyTMkppqtn6glDgRj9E4mQMkoGDM8pOMoB7/0Rgc8pCfTyo92ZRuhNB6JC7sgvgc5KY5xGJ/VMc4lN3e8lLvMTyPZJvSh/bhAfI7JjnJhdMpA4A5OUhPJPKjuXxRf8FbVWkIOJULqcdFG+jIE8qI0uQmGjzH6KF1H2UT6OFC6jPRMdQ9kw25OYTH2sgkDKq1KDm9FEWkdE2EkIKXlIlAJShhKcKZ7J3lR0RsTg0JQ0Ejuu08DeH3X101zmEtle2jT22Fg1gDW7h05lcFqNy6lrFKo0gPY4H0r2nw1qIvbam8jLhBa3p7roqLGutvRkEz/7VWpQDHOLAS0kDHMrS0/6C1xG9wHqJyrjLdrKvmkZdyf91fsXsp0i6ANx/VZeva47T6D3W1Fr6rsNnHPXC8j1X8T9Y0/Uj+csqdxbzB2CHD4XRaD4603XqBZZVmMuBzb1oaR/hW5QbcsrbWBgLz6j0Kk8y7FNmPNbwe4KkfUuGlo9W8mB/UKnXvrp7tr3GIB/5P3Verf3DqIDC1ogZHeVWLi5s3V01rSTJe4ATxE/usi+1Lw9auqNutVtoaB5gDw6IXOXfjvwkD5ba1WrtLvUGEgnv+yxtT/ELSKAd/pdpWuSR9VQ7QSuNr6lqvii4FO6d5VtM+RS9In37r0Xw3orLIUHsa+m5pBJAheqV9ZfaWVu5jC7eCCekrU9d7TbWc2A5oLR7rP1SjtsgCJeTg9vdcv+V3lrS1u/zZng/CbU2MdUpuc0R1nlcN41sK91pTrp0i3E+WJifdeNXdR7ZMHCqMvXtOSrlG/JAkq5RvN3UBWm1mkAiE4uB44hE45ymudIGeFE6pPXKjLzuQamRHRM3mcFJ5mD7ZSeZKTzJamOqZTfMycpTVwE01P0SCogVD1KQ1Ew1MmEnmINTqo7h/8ADdHY8Lr30855UJpZzj5TPJkN/qmGn7GYTDRk8JrqGDI64UZtzPGVG636x1SG2yNyX8rzGUNswTBEKOvYgkhwOOyyryxLJIas2pS2nKiIRtJT20iVO21J6J/kR0Sim0FLIAUTnCVHMnCc1hJWlo2mvvblrGtJEr6M/Dzw22ysab/L9Z5nhdBrVGKXltaAI6LyzW7Ty9Tnj7rvvB1apb06TgDsEbukhel6e6k8Dqzv3UjaLm1nMDNwEmXd56K5b020mNbEkGIIxhaDqIcBtEgdEyu3bO9pNMgYlc7rNB1V0Na3ywJC4rxb4ZZcUGtotAqTAJ/f5XleteFqlCoQQadSnwW4P+cKCk/xJRphlrqd41pBJBcTjp/RN/13xbahwbqlcbJBLnTKKP4keL7agQK9OsA6Q+qyTKhrfiZ4rubctItw8T6xTyFyv+q+JXudu1O69T90bjyUV2atdtH5u9uarA6SC8xKlGhuZTe94JEw4/PBVhujnyRtEyY+6v2uiNqmnTgkznHC9J8NeGWW1IPFOamDn+q6ujQLXils3OgyZxPZdBpVak2mLe42OM4nPC3W12uoFgLcZA7fdY2s3bBVMbQwARHeVitIbTqViRvnHWVi31Q3F7RYI3OIpwDwFrfiXZNZ4V20w3ayltAA4wvmStQFQOBAGSudv6JpVCcqvTqR1VylXIjKtsuzEKzTucTKstuBgSlL5JIKie8hRGpE5wm7+U3zMSmtq4KPNhNNXOE01DCb5k9UCp3SeZ8ID4HKN0zlNc8jlNL+yTf7oL8JlaoTSIBwAvQywxJyojSmGu4lNFIEz/RNNMH5HsgUYyRH3Q6jkyAk/Llw5z7hBtpAEQZhIbcAnqUrqEciISijEkiY57oNuC36Y6lUrq0c8ENYsa80skuxlZtSycw5GEjbcDkKRlNoU0sAKhqvB4VZ+48Jga53Kd5J7J7aSkpsDnBo5K9b/DDw55lRlapTmP1Xv+lWP5ex27dscrA1obapBz7xz2/3XlOuVx/qu0DIK7nwrm2aBIHTkrtNN3U302ukNnvJldXSc1zKbhE8mMwE99QC59EER+6ttqiMEY+roq1as01HUxL6gZIHb2VfyfMcA0/SA53ZQVrGnVqMe+SG8dVyXirww6vczTaXU9u5zvv9PyuTqWFOnV8gtLXE7HNmM/2WdqHh9pqudVDjTAL3Mb/MI6lVbvw1RhlHym06mzcGgGYjusi08ONoU3NqUpd6h/ZLS0FodVY9rQ0Ma6fcHKWvoz2vuaDaYABHq5GVPS0wObT81hYfL2VQep6FV6OnCtXNC2k1HwTjrHK7Xw54W/KUg+8ILsdMgrrhprDTplgLIwR3SMtadGoQ3LzkdU1lOma4qOYYDonr9ktzfPoUasNABOAOq5v/AFHzrlrXlpBOT29lduagpWrqZILpECSPuszSd15rtCOGuEEDn3XZfiVSjwvUBB+iM8lfJt2/y7qoM/VwqV/QFVhLR0yudrMNN6GvUjahCsUqxxnCsNrFT07gg8yFYDw9qgqgjIUBdHcJhqJN+eUnmZym7/dIXlJuSF/ukL0bzCNyQv8AdJvSbkbk2o70H4Xqb24ghR+WTAwYR5Y6ApBT746/Cc1nJiccp3lAiSePZO8kE/T6Z7QlNGGgOHpQKA29QCEooEyBx2UjLRxeWtBBClp2Ehx5PMJx04QJmSFQu7Fvlxtj36LBv7EbSRlYdem5piIVctI7prgfsmCnJUnlCCmhob2Q54iFA98Lc8H6W/U9SpMDSWyJwvqjwTodOxsmN8sboiSV2FUeXSgAT1AHK5TUKAe6pucdo7rybxRppp6u1/Qldz4VY8UKTZBkYHb/ADK7OhSJbDu0CR/kLQsppscyqSOx79Fo4LCGmPVg+/RK2qYyyCRyE5lFrawqVHGSMglSAN8pw2wCfq79lYhjPTujj5BUj6TXg7hAmY91iat4ap3VQ1KfpeOYAx7rj9Z0m602o5gpGqx4w7kgSqtxTm53eU9lZ5knkDHCpVrZgY1lGm57nkuPpzJ6KKtpt1Ue8U6DwHg+ot+D/VX6Oi6lWp+Y2kRvbH0zOP8AP1Snwhe3xmtT202nbJxIldDpXg23s6lOs1jTUH/kFsv09tUsY/DGmQepKa5rWnYf5eR0Veq1rDIa0OPXn/Csm9mnbuaR9TpE4mVgavVDYZEMA5aZglc1YBj7l/lPO4EncRieozlbFyWk7Ad/YgcdVteAtP8AN1N1Q/S3ODwul/Eqkf8A7fqxmGmZ+F8gatT239aON3RRNADTu7cwsbVLeCSAsfhxTgZT2mFKyoVbpmRyrLHkMhOa8E5UpotqM7FU69s5h9IlVHS05BTS7uk3JNyTckLkbkbkm5IXI3JNyUOTXu9JXrpEt4/VMLBHz3UnliefiEu0QRgEH9k5tLAIjuPdS02QCBEdVN5UNg5B6JDR6ERtIAKmp2TnSAQJGICt0bEYnI7nop2WwZtgAKU0mgHjiM8AKvVolzRECOSs64tjOZ3Hv+yzbmzG0iDPbuuevrKZgBZdWzMTBlQ+RGEw0cyAo6ggkKrWJHKqucU+hTNaq1jQSSV77+EnhcUqLbiq31GIkL3fS7dtNv09OZ5Uuo+lpPHv3XKX1wGUnTAHRebazVF1qZDRuIOMT911Xh+WsZMSMYxMLtrItqUwQCBHHMq+aRcB6Z6tMwnMB5c7plsJKxftLWlwIgjCmp1JcGzuMAmeinFwar6lMjc5rh0x8qwHQA1wBHWTKsNeS1ruw/wKelBYDP1ZKkNGlUafNYHCeSonWNkGkupU5jss91rZUXl1C3ZJ7jhS0yBTBNOk0xwAmW96ILHBhIyABx8qStdNOJGOSoSHuqBxEwQYB6KvXLQHA4Y3+Y8qlcNAYXE7gPf6Vk373OmAHMAwOP3WFUui6mx7i7ZvgsJ4/wAhZeoXLarHOpyQ0S1sZ/VYtlRdVrGBscXRPbv91sttfy1Ez6nHO7/Oq9F8A6f5FiKj2mXu3J34hUxV0a4E52r4/wBcEapWbHDlVa3cP7qrdMDmELnrugWukDCqgQcqRpS9VNTcQrLH4ynEmQVaoVdohWmVmvaQ6PlQXFBrwS0BZta2c3oqr2OaeEwkg5CbOUE/qiUEpJSE5RKJRKRxlexAmTkEzwSlaAByDnKeADBg/phSNb1Hbqp6dLjqrNGi5xAPT2VqnayziT2VqlZsa5sj22gZVqjbhoAaJCeKbO5Bn7kKMiZjB7Jnl+lzsx03JlRhJ+mBHdV30pJicdFVqWe6SWkOIkSsy8sGuaYbmFh3dmGNMAlZdeiBKqPpEdCqlZsFZ9YYKqOGcrs/w88P1NT1OmXMPlg5PRfVfhbS22loym1rIgAwMrraFGGCWiPj+ipanSL8H+XMTyvOvFlyKPph2OZ6rh6INWsX9SY4Xb6A0tYOCCBHsu004AAbR/tH91qUWyTI5jKkq23mADM+ypBxZVaxwhswfdL5dSoTNRlNoOYPPsmi5qU62xzIcTtYXAAOWo3e1tPlwgy4EcqZvJkzJiFZdWp0gGuIB5ASuuAGt8twLoyqta6A+rDlnXl41rCN4AOJH+yqM1U0qYD4dJABHRQ09RpOuXCmOCQT1lTfnWOptBALncmfpCtULwlrm/U0YJ6JlavTdsAcJidpHT4VKvU2vJbIpzEwqNyadRpNMEgHAGVzeoOBtgxlMzOWgdZWTdFvlljXbXEySOQFP4esn1gxzidtHG4/zFbDLV9zf0LcZlwLvYL1rTbZttZNptYJAxC5/wAbM3aLcyDO39uy+N/EAnWa4jqZWY55YSCcqNxLyE78k2szgLEvrI0nHGFRgglAUrDlWGkQpNwT2vGTKc1xBx3Vqm8xyke9pgEJhpU3noFWr2jIwVSfbkTAUD6bmnhM45SEolIllJMoQeF7AHgcZjmMyntOWgYxhWGF2QYwpaYM4OPbqrtvTy2QT29lo27GtLgQrlINJAAjPfqnub6nANAd2HROa3BMYmf+E1xh26ef6dku0g4iRj2+yXyJw0kZ4/5SiiIGGjGeij8raJkzz7qvUaHEzkzgYxCpXIaHTA6iCeVi3jGkGOR1jlYV5SAd8rOqNgEAFULhgPHBWfVpRKS0s3XNyykxpJJhfSv4S+GBZ2FOq9h3OAJwvYbG1axzSIjotJwDWSZGMLLvKYcCXOlvsF49+IlctruYHEkmZKx9Ho7mNLhPVdrpNDZTkQO/UQurst0hxjvA5/z+y2KA3Nna4QArjWzniOZ4VPUbXfSLmOgh0wOqzqO0lrXfSHRB7o1O3FY0XCZp5BJ9+FboF7Lfy3PaWUhJgfoP6qbzxRqMGQS0Eg8j2Vk7DRDpBcO6pV6tRj2NYDtdErPvatQPeQ47geT29h+qoubUrBheIyWjt9kVqBd9DGtd79Aom2bx5hBEtH1ic45UAJBG0EtBEGefZX6DwKbo9MmIBVpgIcKlZpG7Id2AS1Ke5u1kw4buizg0U6JaZl0+rq2O6x7obQHNADiZE5H3PTJXM6lTfc3dEUqJD3mA4iAT/Zdyy0bYac1mNrWy73K0/BGnPrXDruuJLjMETjovQHNwA0QFzHjIf/tFyeoaY918ceImga1cQJ9Sxbtu0gjARQYCI6qUO2HsmXlEV2zGSufu7YscVSc2EtM5yrDhDRB6ZTASBCdTOVYYQRHVSw4BAJ6pSc4TDuLkAkDKhqbS4KOpQDuBKq1KBaoS0g8JEIQkK9VY/EHJ7KejUyIwVbpuDmgu+mO6u0/VIGBxPsrlJ42j256K/bAkGST2g9P6q8A4ZbgjmRMpwbIMekHg91OKe4DYJjnP+eyTaGjoX+4jhPLiHgkQ2YgKRrTMMjb1jqmPYG8El09FHUaAA3BIEkqlcYcQQ7byTCo3rBtBwPnqsO7kEjiMlZN39RWRW+ozM/KrvZI7EDKq1WDheg/hd4X/ADt6y4cDtBHI7r6Z0SwNrbNa0QYxjIW3TolrYHRSOdNIM4IHJWa5pNF5kE9yF4z+IDC/VNjmgyen9k7RrZoDS4TGQCOV12n0nGDHtz0W/ZsLT6gA7t3W1aS1okzPJOCrcEAAEc5xyhw9JxPTPVZF7atALyJB4B/lnlQT5IpimSSTgdVb2vY6mynA3OlwAMD3+Ux7Kb67zUO5zjgDBhTCiQ6C4wRDR7KjUcX1KrnOh1MEgHv1/wBlAyibhhpuy55kvAhXaNoJHlxuwRu7f3SbGz/2iG8T8T/whtuPKMNa0PyJ5IVd2m7KJqbA2JjMQPZVLy0fRoMFRpe0w3A4Vi29W0cNkhoOeVbawhnmjlp7YWZeMbUZuptIe8xIGB8rK1MsbaPpP273NMVI4Vbwtpz7q5NxXG6nQEMk9fYrS1cm4vKdpSJIcfUvQ9Dsm2ljTYGgY6BXXEvcRKwPGmNFuXNb/KV8W+IXH/WLk8es8LJuj6QDnsUW5kROD0UjxumEUp3clV9QoBzSRklc/Xp7XlQQntqbRBUzBvGFIKW0J1HDuFO6pjIBhQ1H5x+qQnCRr4Ke76Z6qAAzwpKfpPCKhBwQoXUmEKvUojooXMI6JhkIQRhepGmR9krD6lbpOyJzj7K/RrAtAMgcB0/ZXqBh4MiODC07Z49IGIMArTYJp+oST/kqQAD6f2U1HIdISPAJPLm8xKVrdzdu+Wj6ZEFT7Dk/SfbCSpTh+0Nz7/7KMs2hznjJ9sKnXH1BoEkQJWXdAwY6Yyse8ZAwDk8BZFy2GxBBJ4OVl3FKCY/VUanYD7hLZ2j7y6ZTYC7IBX0r+GOgiy0ymXNAJHuvUre3aGMBHHQhXGtA4ggjjsqF6drsSO6haZt3Tnue68i8ZsB1pgEkzOOVPpVEtaBIAiRC6eyb6h5g2kj5+FtWtL0+okx2/utem0NAxyFYa0mOIjjqpG0yBifYqO6t21KY8xoI5hZdxatoVAXbtrhjOAVYYdwDn7YMBnuoxbbg7c5pe7gjAAngKyykXMDgS3ce/A4VCpZh9R7i4OD5n47KahbvYHCGkh0ABTCi51UlvfbH9VJcUgaMMa3rMjv/AOkzyNtBjXA4G2UOouFJwHLTJwqNSQWlzQWSZ3cqMUM7YjbLx29irFWkWMYAYqOILpMj/MLN1BhpmpDDJaYA7rGdZG+8ljGA1Jhw6Az0XS1qVLTrAUmwzbkx1Kq+E9NddXz7ys0xPpPsu+cA2mB2UNIBz8ZKyPHlP/8Ajtz/APA5+y+JNZYf9VuTP8xhZdywlhIxBVag8h2VfaQWj3Ce1sf3UVw30n+qw7ulJJCpFmUyo2Alt3w+JVypVGwCICgY/aZTxUc/oYlKXNn3THVIKe0gjjKlaBwSpGsbHKY+ntIAUThkqB4KIgIx1CjfSBBLVEaZCa5oLSvXK1EAemROVXfTh8nA/qlBjP8AtwpaVQ4bPP7hadCqJHE9c/stSzqFw+qB2W1bODoPAHIVil6g5xLZB4Bzjsnhp3ACYOT/AJ+yQAlog+0xEeyWSWEtIeCYEhWKbnGmSYjpJwnlxAy0cxk8dlEfWOTA6KuZdDvnI6LPuaQaSIBMRA6rGuqTY5MnuFj3jGgujkZWVXbLoMRMd1SfSk4GF2f4daI651Gm9zNwnsvpTRbUUaDBtOAABC6CmMNAHB6qdoETBn4WfqO07Qeh69CqLvTSJdjHI4XlXiM+drRJkgHlammUoDCYkd+V0dgwlrRtG4fqtuhS2joPeeVoW4BiIyAVaZTJ5AM91MwAE8R7JXM3NHVQ1KIe0tIloVB9F9Os0FvpAO0+6lt2+XbtfcFhdmAOMH/lS0mBtKq94gjgEchDbZj3MLWemN08SnilLnCA0yBJ6KRtPa90gGRBTBQ2uLZkHr/VSmk1r8tEEcRyoqrA9hIBACp17ZgAJAM9B1T/ACGgktbMt4P9VSq0SyswUiRvbycwqt4yrUhtJoqVI2tbMblf0fS26daNdWDTculzjHHsFl6uX3tdlrRMBx9XcDsuw0WxZa2dNgGGhTXRiYPKWxbLpIH3VHxozfoN0IB9B/ovh3X6QGq3QH/mYyst8AEHJVNzIdgcqzQY4gSCrB9OOqq16v8AKOOqoXIBBICz303AqIsJMFRFhY+YTnOkewTQ5WDXG3oMQoQ6ZhK1hcZUjKbgd3RSNO4JNrwcEgJC55OVI3AyOUPa2FA/HRRkoBQ4iOFDUaCHEYwvaa9Jrw0OGQq9WiDmInjmOFA+gWuIEEHhRbMTEQeFPSdt/wAhaNvXO7nAHK3NPrB8GRMZMrUpHeHFol3ZTU3SQXDkRjhOdII5njhPYC6WkSAMHgJ7ANpiAffsn7tm0cE5IjlNOHDaTLjE+yhqGGiAR25MwqVyGtcXSS0454WRd0ml8AziDHCxrloBI2zB5JVCpREAOHtwoqVr5lRrWiAcQvb/AMNdFba27KrmcweOF6pRGAG9OD0Vu3eCRun4VpsFsggHoSs/UBBJETwZKpVwBbOaAOOOq8q1miW6vJaRJMTwr1gKhO2JPv0XY6bS/hN3GTAz7rap0i5sgiRgwrVvQAdjmVfbT2kESpGt5/qn7cdvsmuphwHcpjqW4EHgqpVtDSZ6G72tH6IollRzxvaX9RkdOisk+WxmBuHpj2RUy5jZ9ZxAUjWEn1ZyldTGCYhG0HBmB+ijdAAAMEmTjlQ1qckkYHvn3UDnjyDiZMH2B5UNOhXqjbSEU55PZXbaxp2jS+A+p/5dlT1GrsYXEdPuFX8P2vn3H5io2CThde0BrFmXj/WArdizayeR0Kq+KWB+i3I59BXw74opluvXkz/3CseozCYykHdVZpNa0ZmEyuwA/bhU61MuIxhQuodz0VG5G0YVN788JtUF1PcAqbnHKRhTy6W+6Rhl2FZbMCVdp02vpDPCrulpjonNOc9097MY6ocyIChedroEkqJxlMckBSOCjqCGO+F7/VthktHDoB7hVqlqHD6YA57/AGUBt/SSARPBlV6ts5sQ0Y5lM8ogTH25TqZMmB+vRXKNQtggjtELbsrzc1syIMx3Wi2q5wB3uAHInp8KXdMGRn7QnNOQHEx27dlM2A7AgR079E9obAOflIQRJbtMnHfhV6hgug5/z+yqXDSTGR2cVn3dHc0yCPcLKuaOZhplVDS49Jdye60/DmmG61BhcIbgyvddBoC3t2NEbQBC6BtYNESZGT7J7Lj07ozEGOqmp13DmSE27qhxb74jqkFIPpGBOOT/ALLzrxNbineh0TJzIVvSrdhiZJ/r7rr7SlAIjHRadKkWjAz2VymzHq+VYY3oVI1scJxaAOMpNoDpgBIGZylFPdx+6a+0pPc0vYNwMgplWzJJcx5GZAPATBb123Dn+gzzP7JtNlclxdTg9DOApmmpLWvY4z+yR1KsIBYS3jCYLSs6qSYa0DGeSmt0x7sVa8j27yrVO0pUhESe5yld6W8YCp3DxtImPlc9qO+rXFJmZPK6fRrXyKDZ5hXqxhphZLzNeHHC1LUBrFX11hqaXXaBy0hfFPjakafiG7BEEPiFz9Zo2nuqVI/xCMwptx4xATH7uO/KAAGf7KC4pmCBg9IWVcU8rOrD1ABaflBlo0YJjlYNT/uOA7ohB9lZpsBbhWCwbc8q4wMp0B3hURL6nsrIpNdT9wkDCI6ptQkDOFAYGQonuBGAo4OTykx1wnfKZVd/DcB2X0jWpta4ETMg/qoCwO2T8qGpTaCcDuqlWmNskmcjlRPYAXewkKDaCcjkAFP2NFAvjOf2U1FxFR4B4E/0WvbPIeWjgFW2AbwDn0g8+4VqiN1WmJIDp4+yB9ZA6ZCsU2DY12ZIKG5cCeqhcMYxCr1xsr09pPqBlVrhgB28zJkrLrsb5rBHJCrPYAdokAAnC67wLSYXsJH8wXpFlVcBBg55Pwtu2ptcKZdJJBz+q1KVvTH8s/KcSA9wDWwBPCc2m2ptLmgnGYSUAMjo0YXGeM6TfzDscZSaDSbUYNxOV11k0Y+VpU2NjhWg0QfulpZbJ5UicMkpCMfdAGR906P6p7cgylGP0SkS1N6obyU6IQOQh2GqF5KgqHBVC5cfLPHCqaTTa+8JcJI4XUsaA0Qobjj5wsukJrOBWpb8BJqQBsawPG0r42/Eim0eJL4AYBlcZXJGPdZ/HCtW4BEnn/hTuY0nI6qPaO3IVer091l3DRLllgfx2/K0q4Aa2Oy5uqf+od8pScoCs0SQrFIkvE91IXGCJwlotGPdWWCXR0ygmWH5hV6+P3VMkyB0TH4MJ9PmFJ5LXcypPyjHN+p/7KQabSewy+p+o/sv/9k=";
+
+        function hateOverlay() {
+            const ov = document.createElement('div');
+            ov.className = 'hate-overlay';
+            document.body.appendChild(ov);
+            return ov;
+        }
+
+        function hateAsk(ov, onYes) {
+            ov.innerHTML = `<div class="hate-card"><div class="hate-q">Do you hate chess?</div>
+                <div class="hate-btns"><button type="button" class="hate-btn hate-yes" id="hate-yes">Yes</button>
+                <button type="button" class="hate-btn hate-no" id="hate-no">No</button></div></div>`;
+            const no = ov.querySelector('#hate-no');
+            let asking = true, lastJump = 0;
+            const dodge = (px, py) => {
+                const now = performance.now();
+                if (now - lastJump < 90) return;
+                lastJump = now;
+                const rect = no.getBoundingClientRect();
+                if (!no.dataset.fixed) {
+                    const ph = document.createElement('span');
+                    ph.style.cssText = `display:inline-block;width:${rect.width}px;height:${rect.height}px;`;
+                    no.parentNode.insertBefore(ph, no);
+                    no.style.position = 'fixed';
+                    no.style.left = rect.left + 'px';
+                    no.style.top = rect.top + 'px';
+                    no.dataset.fixed = '1';
+                    void no.offsetWidth;
+                }
+                const W = window.innerWidth, H = window.innerHeight, bw = rect.width, bh = rect.height;
+                const minD = Math.max(180, Math.min(W, H) * 0.35);
+                let best = null, bestD = -1;
+                for (let i = 0; i < 40; i++) {
+                    const x = 12 + Math.random() * Math.max(1, W - bw - 24);
+                    const y = 12 + Math.random() * Math.max(1, H - bh - 24);
+                    const d = Math.hypot(x + bw / 2 - px, y + bh / 2 - py);
+                    if (d > bestD) { bestD = d; best = { x, y }; }
+                    if (d >= minD) break;
+                }
+                no.style.left = best.x + 'px';
+                no.style.top = best.y + 'px';
+            };
+            const dodgeFromEvent = (e) => { if (!asking) return; e.preventDefault(); dodge(e.clientX ?? 0, e.clientY ?? 0); };
+            ov.addEventListener('pointermove', (e) => {
+                if (!asking) return;
+                const r = no.getBoundingClientRect();
+                if (Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) < Math.max(r.width, r.height) * 1.5 + 40) dodge(e.clientX, e.clientY);
+            });
+            no.addEventListener('pointerdown', dodgeFromEvent);
+            no.addEventListener('touchstart', dodgeFromEvent, { passive: false });
+            no.addEventListener('mouseenter', dodgeFromEvent);
+            no.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); const r = no.getBoundingClientRect(); dodge(r.left + r.width / 2, r.top + r.height / 2); });
+            no.addEventListener('focus', () => { no.blur(); const r = no.getBoundingClientRect(); dodge(r.left + r.width / 2, r.top + r.height / 2); });
+            ov.querySelector('#hate-yes').addEventListener('click', () => { asking = false; onYes(); });
+        }
+
+        function hateReveal(ov, done) {
+            const T = (fn, ms) => setTimeout(fn, ms);
+            ov.innerHTML = `<div class="hate-stage"><img class="hate-photo" alt="" src="${HATE_PHOTO}"><div class="hate-bubble" id="hate-bubble">I love chess</div></div>`;
+            sfx.play('check');
+            T(() => { ov.querySelector('#hate-bubble').classList.add('show'); sfx.play('snap'); }, 700);
+            T(() => { ov.classList.add('shaking'); sfx.play('capture'); }, 1500);
+            T(() => { ov.style.transition = 'opacity 0.6s'; ov.style.opacity = '0'; done(); }, 3300); // board appears as the overlay fades
+            T(() => ov.remove(), 3900);
+        }
+
+        // Final mate: victim king on h8 (mirrored for White) mated by a diagonal line of five queens (a8-b7-c6-d5-e4).
+        function fiveQueenLayout(victim) {
+            const R = (r) => (victim === 'w' ? 7 - r : r);
+            return { vk: [R(0), 7], ak: [R(7), 0], queens: [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4]].map(([r, c]) => [R(r), c]) };
+        }
+
+        // Turn-based animation: five queens capture the opponent's pieces one at a time, the opponent moves in between,
+        // then the queens line up one by one and the enemy king walks into the mate.
+        async function hateSlide(victim, quiet) {
+            const atk = victim === 'w' ? 'b' : 'w';
+            const L = fiveQueenLayout(victim);
+            const dir = victim === 'b' ? 1 : -1; // enemy pawns march toward the attacker
+            const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+            const layer = document.createElement('div');
+            layer.className = 'hate-anim-layer';
+            if (getComputedStyle(boardWrapperEl).position === 'static') boardWrapperEl.style.position = 'relative';
+            boardWrapperEl.appendChild(layer);
+            chessboardEl.classList.add('hate-hide-pieces');
+            stopClock();
+            const place = (g, r, c, s = 1) => {
+                g.r = r; g.c = c;
+                const x = (flippedBoard ? 7 - c : c) * 100, y = (flippedBoard ? 7 - r : r) * 100;
+                g.el.style.transform = `translate(${x}%, ${y}%) scale(${s})`;
+            };
+            const mk = (color, type, r, c, s = 1) => {
+                const el = document.createElement('div');
+                el.className = 'hate-ghost';
+                el.innerHTML = `<div>${getPieceSVG(color, type)}</div>`;
+                const g = { el, color, type, r, c, dead: false };
+                place(g, r, c, s);
+                layer.appendChild(el);
+                return g;
+            };
+            const setType = (g, type) => { g.type = type; g.el.innerHTML = `<div>${getPieceSVG(g.color, type)}</div>`; };
+            const move = (g, r, c, ms, s = 1) => { g.el.style.setProperty('--d', ms + 'ms'); place(g, r, c, s); };
+            const promote = async (g) => { // pop into a queen
+                if (g.type === 'q') return;
+                setType(g, 'q'); move(g, g.r, g.c, 130, 1.3); sfx.play('snap');
+                await sleep(150); move(g, g.r, g.c, 90, 1); await sleep(100);
+            };
+            try {
+                const ghosts = [];
+                for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+                    const p = engine.board[r][c];
+                    if (p) ghosts.push(mk(p.color, p.type, r, c));
+                }
+                const vK = ghosts.find(g => g.color === victim && g.type === 'k');
+                const aK = ghosts.find(g => g.color === atk && g.type === 'k');
+                const victims = ghosts.filter(g => g.color === victim && g.type !== 'k');
+                const attackers = ghosts.filter(g => g.color === atk && g.type !== 'k');
+                while (attackers.length < 5) { const g = mk(atk, 'q', aK ? aK.r : L.ak[0], aK ? aK.c : L.ak[1], 0.2); move(g, g.r, g.c, 200, 1); attackers.push(g); } // top up to five queens
+                attackers.sort((a, b) => (b.type === 'q') - (a.type === 'q'));
+                const queens = attackers.slice(0, 5), rest = attackers.slice(5);
+
+                // enemy plays a (loose) move of its own between our captures
+                const enemyMove = async (ms) => {
+                    const cands = victims.filter(g => !g.dead).sort(() => Math.random() - 0.5);
+                    for (const g of cands) {
+                        const opts = [];
+                        if (g.type === 'p') opts.push([g.r + dir, g.c]);
+                        else if (g.type === 'n') [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]].forEach(([a, b]) => opts.push([g.r + a, g.c + b]));
+                        else [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([a, b]) => [1, 2].forEach(s => opts.push([g.r + a * s, g.c + b * s])));
+                        const free = opts.filter(([r, c]) => r >= 0 && r < 8 && c >= 0 && c < 8 && !ghosts.some(o => !o.dead && o !== g && o.r === r && o.c === c));
+                        if (free.length) {
+                            const [r, c] = free[Math.floor(Math.random() * free.length)];
+                            move(g, r, c, ms); sfx.play('move');
+                            await sleep(ms + 40);
+                            return;
+                        }
+                    }
+                };
+                const rank = (q, v) => { // prefer targets on a queen line, then the nearest
+                    const dr = Math.abs(v.r - q.r), dc = Math.abs(v.c - q.c);
+                    return ((dr === 0 || dc === 0 || dr === dc) ? 0 : 100) + Math.max(dr, dc);
+                };
+
+                const total = victims.length;
+                const speed = Math.min(1, 6 / Math.max(1, total)); // lots of pieces -> quicker turns
+                const capMs = Math.round(Math.max(130, 380 * speed)), enemyMs = Math.round(Math.max(110, 300 * speed));
+                await sleep(550); // let the photo overlay finish fading
+
+                for (let i = 0; i < total; i++) {
+                    const q = queens[i % 5];
+                    await promote(q);
+                    const v = victims.filter(x => !x.dead).sort((a, b) => rank(q, a) - rank(q, b))[0];
+                    move(q, v.r, v.c, capMs);
+                    await sleep(capMs * 0.85);
+                    v.dead = true;
+                    v.el.style.setProperty('--d', '220ms'); v.el.style.opacity = '0'; place(v, v.r, v.c, 0.2);
+                    sfx.play('capture');
+                    await sleep(capMs * 0.2);
+                    if (i < total - 1 && (total <= 8 || i % 2 === 0)) await enemyMove(enemyMs); // with lots of pieces the enemy replies every other turn
+                }
+
+                // queens take their final squares, one by one
+                rest.forEach(g => { g.el.style.opacity = '0'; move(g, g.r, g.c, 300, 0.2); });
+                for (let i = 0; i < 5; i++) {
+                    await promote(queens[i]);
+                    move(queens[i], L.queens[i][0], L.queens[i][1], 320);
+                    sfx.play('move');
+                    await sleep(200);
+                }
+                if (aK) move(aK, L.ak[0], L.ak[1], 250);
+                await sleep(250);
+                if (vK) { move(vK, L.vk[0], L.vk[1], 380); await sleep(380); sfx.play('check'); } // the enemy king walks into the mate
+                await sleep(150);
+            } finally {
+                applyFiveQueenMate(victim, quiet);
+                layer.remove();
+                chessboardEl.classList.remove('hate-hide-pieces');
+                hateBusy = false;
+            }
+        }
+
+        // Clears the board down to the mated king, the winner's king and five queens.
+        function applyFiveQueenMate(victim, quiet) {
+            const atk = victim === 'w' ? 'b' : 'w';
+            const L = fiveQueenLayout(victim);
+            const B = Array.from({ length: 8 }, () => Array(8).fill(null));
+            B[L.vk[0]][L.vk[1]] = { color: victim, type: 'k' };
+            B[L.ak[0]][L.ak[1]] = { color: atk, type: 'k' };
+            L.queens.forEach(([r, c]) => { B[r][c] = { color: atk, type: 'q' }; });
+            engine.board = B;
+            engine.turn = victim;
+            engine.castling = { wK: false, wQ: false, bK: false, bQ: false };
+            engine.enPassant = null;
+            engine.halfmoveClock = 0;
+            engine.forcedResult = null;
+            engine.lastMove = null;
+            selectedSquare = null;
+            legalMovesForSelected = [];
+            pendingPromotionMoves = null;
+            promoModalEl.classList.add('hidden');
+            clearTimeout(gameOverModalTimer);
+            const HOLD_MS = 1500; // let the five-knight mate sit on the board before the end screen
+            const run = () => { updateUI(HOLD_MS); scheduleGameOverModal(HOLD_MS); };
+            if (quiet) {
+                netApplying = true; // the other side already builds the same position; don't echo it back
+                try { lastNetState = serializeNetState(); run(); } finally { netApplying = false; }
+            } else run();
+        }
+
+        function isFiveQueenMate() {
+            let queens = 0, others = 0;
+            engine.board.forEach(row => row.forEach(p => { if (!p || p.type === 'k') return; if (p.type === 'q') queens++; else others++; }));
+            return queens >= 5 && others === 0;
+        }
+
+        function hateOnNet(kind) {
+            if (kind === 'ask') { // we are the one being asked
+                if (hateBusy || gameMode !== 'online') return;
+                hateBusy = true;
+                clearTimeout(aiTimeoutId);
+                if (sniperActive) toggleSniperMode(false);
+                if (gauntletPlacingMode) setGauntletPlacingMode(false);
+                const ov = hateOverlay();
+                hateAsk(ov, () => {
+                    if (netConnected()) { try { netConn.send({ t: 'hate-yes' }); } catch (e) {} }
+                    hateReveal(ov, () => hateSlide(playerSide, true));
+                });
+            } else if (kind === 'yes' && hateBusy) { // the opponent said yes
+                hateReveal(hateOverlay(), () => hateSlide(playerSide === 'w' ? 'b' : 'w', false));
+            }
+        }
+
+        function triggerHateChess() {
+            if (hateBusy || rookAnimBusy || pendingPromotionMoves) return;
+            clearTimeout(aiTimeoutId);
+            isAiThinking = false;
+            if (sniperActive) toggleSniperMode(false);
+            if (gauntletPlacingMode) setGauntletPlacingMode(false);
+            setAdminPanelOpen(false);
+            if (isGameOver) { showToast('The game is already over', 1800); return; }
+
+            if (gameMode === 'online') {
+                if (!netConnected()) { showToast('🌐 No opponent connected', 1800); return; }
+                hateBusy = true;
+                try { netConn.send({ t: 'hate' }); } catch (e) { hateBusy = false; return; }
+                showToast('😤 Asking your opponent if they hate chess…', 4000);
+                setTimeout(() => { hateBusy = false; }, 90000); // give up waiting if they never answer
+                return;
+            }
+            const activator = gameMode === 'ai' ? playerSide : engine.turn;
+            const victim = activator === 'w' ? 'b' : 'w';
+            hateBusy = true;
+            const ov = hateOverlay();
+            hateAsk(ov, () => hateReveal(ov, () => hateSlide(victim, false)));
+        }
+
         function triggerTheRook() {
             if (rookAnimBusy || pendingPromotionMoves) return;
             clearTimeout(aiTimeoutId);
@@ -3368,6 +3706,11 @@
                 return;
             }
 
+            if (moveEverythingActive) {
+                handleMoveEverythingClick(r, c);
+                return;
+            }
+
             if (isGameOver || isAiThinking) return;
             if ((gameMode === 'ai' || gameMode === 'online') && engine.turn !== playerSide) return;
 
@@ -3644,7 +3987,7 @@
                     sfx.play('move');
                     if (clockSecondsInitial > 0) startClock(); else stopClock();
                 }
-                updateUI(meta && meta.fx && meta.fx.kind === 'nuke' ? 3000 : undefined);
+                updateUI(meta && meta.fx && meta.fx.kind === 'nuke' ? 3000 : (isFiveQueenMate() ? 1500 : undefined));
             } finally {
                 netApplying = false;
             }
@@ -3752,6 +4095,8 @@
         }
 
         function netHandleData(m) {
+            if (m && m.t === 'hate') { hateOnNet('ask'); return; }
+            if (m && m.t === 'hate-yes') { hateOnNet('yes'); return; }
             if (m && m.t === 'chat' && typeof m.text === 'string') {
                 const clean = m.text.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 200);
                 if (clean) {
@@ -4002,6 +4347,7 @@
             const SNIPER_ON = 'w-full btn-game px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 border border-rose-300 text-white font-bold text-xs flex items-center justify-center gap-1.5 ring-2 ring-rose-400';
             if (sniperActive) {
                 if (gauntletPlacingMode) setGauntletPlacingMode(false);
+                if (moveEverythingActive) setMoveEverything(false);
                 selectedSquare = null;
                 legalMovesForSelected = [];
                 renderBoard();
@@ -4019,6 +4365,100 @@
         }
 
         // Admin Panel
+        // ===== Move Everything (admin): move any piece to any square, capture anything =====
+        const MOVEALL_IDLE = 'w-full btn-game px-2 py-2 rounded-xl bg-slate-950 hover:bg-sky-950/90 border border-sky-400/65 text-sky-200 font-semibold text-xs flex items-center justify-center gap-1.5';
+        const MOVEALL_ON = 'w-full btn-game px-2 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 border border-sky-200 text-white font-bold text-xs flex items-center justify-center gap-1.5 ring-2 ring-sky-300';
+
+        function setMoveEverything(active) {
+            moveEverythingActive = !!active;
+            if (moveEverythingActive) {
+                if (gauntletPlacingMode) setGauntletPlacingMode(false);
+                if (sniperActive) toggleSniperMode(false);
+            }
+            selectedSquare = null;
+            legalMovesForSelected = [];
+            document.getElementById('moveall-hud').classList.toggle('hidden', !moveEverythingActive);
+            document.getElementById('btn-move-everything').className = moveEverythingActive ? MOVEALL_ON : MOVEALL_IDLE;
+            document.getElementById('btn-move-everything-label').textContent = moveEverythingActive ? 'Move Everything: ON' : 'Move Everything: OFF';
+            renderBoard();
+            showToast(moveEverythingActive
+                ? '✋ Move Everything ON — click any piece, then any square. Click the piece again to deselect.'
+                : '✋ Move Everything OFF — normal rules again', 2600);
+        }
+
+        function handleMoveEverythingClick(r, c) {
+            if (isAiThinking || nukeBusy) return;
+            const clicked = engine.board[r][c];
+
+            // Clicking the selected piece again: special pieces fire their power, others just deselect
+            if (selectedSquare && selectedSquare.r === r && selectedSquare.c === c) {
+                selectedSquare = null;
+                legalMovesForSelected = [];
+                if (clicked && clicked.type === 'g') triggerGauntletSnap(r, c);
+                else if (clicked && clicked.type === 't') triggerTycoonNuke(r, c);
+                else if (clicked && clicked.type === 'j') triggerHollowPurple(r, c);
+                else renderBoard();
+                return;
+            }
+
+            if (selectedSquare) {
+                const from = { r: selectedSquare.r, c: selectedSquare.c };
+                const moving = engine.board[from.r][from.c];
+                if (moving) {
+                    const target = engine.board[r][c];
+                    if (target && target.type !== 'g') {
+                        engine.captured[moving.color].push({ color: target.color, type: target.type });
+                    }
+                    engine.setPieceAt(r, c, moving);
+                    engine.setPieceAt(from.r, from.c, null);
+                    engine.lastMove = { from, to: { r, c } };
+
+                    // Keep castling rights honest: anything touching a king/rook home square voids them
+                    const voidRights = (sr, sc) => {
+                        if (sr === 7 && sc === 4) { engine.castling.wK = false; engine.castling.wQ = false; }
+                        if (sr === 0 && sc === 4) { engine.castling.bK = false; engine.castling.bQ = false; }
+                        if (sr === 7 && sc === 7) engine.castling.wK = false;
+                        if (sr === 7 && sc === 0) engine.castling.wQ = false;
+                        if (sr === 0 && sc === 7) engine.castling.bK = false;
+                        if (sr === 0 && sc === 0) engine.castling.bQ = false;
+                    };
+                    voidRights(from.r, from.c);
+                    voidRights(r, c);
+                    engine.enPassant = null;
+                    engine.halfmoveClock = 0;
+                    // Hand the turn to the other side of the piece that just moved, like a normal move
+                    // (moving your own piece lets the bot answer; moving an enemy piece costs you no turn)
+                    engine.turn = moving.color === 'w' ? 'b' : 'w';
+
+                    clearTimeout(gameOverModalTimer);
+                    isGameOver = false;
+                    gameOverModalEl.classList.add('hidden');
+                    selectedSquare = null;
+                    legalMovesForSelected = [];
+                    sfx.play(target ? 'capture' : 'move');
+                    updateUI();
+
+                    const st = engine.getGameStatus();
+                    if (st.state === 'gameover') {
+                        sfx.play('gameover');
+                        scheduleGameOverModal(750);
+                        return;
+                    }
+                    if (gameMode === 'ai' && engine.turn !== playerSide && !isGameOver) {
+                        scheduleAiTurn();
+                    }
+                    return;
+                }
+            }
+
+            selectedSquare = clicked ? { r, c } : null;
+            legalMovesForSelected = [];
+            renderBoard();
+            if (clicked && (clicked.type === 'g' || clicked.type === 'j' || clicked.type === 't')) {
+                showToast('Click this piece again for its power — or click any square to move it', 2200);
+            }
+        }
+
         function setAdminPanelOpen(open) {
             adminPanelOpen = open;
             document.getElementById('admin-panel').classList.toggle('hidden', !open);
@@ -4212,6 +4652,7 @@
         document.getElementById('btn-tycoon-w').addEventListener('click', () => equipSpawnPiece('t', 'w'));
         document.getElementById('btn-tycoon-b').addEventListener('click', () => equipSpawnPiece('t', 'b'));
         document.getElementById('btn-the-rook').addEventListener('click', triggerTheRook);
+        document.getElementById('btn-i-hate-chess').addEventListener('click', triggerHateChess);
         document.getElementById('btn-online-create').addEventListener('click', netCreateRoom);
         document.getElementById('btn-online-join').addEventListener('click', () => netJoinRoom(document.getElementById('input-online-code').value));
         document.getElementById('input-online-code').addEventListener('keydown', (e) => {
@@ -4246,6 +4687,9 @@
             setGauntletPlacingMode(false);
             showToast('🧤 Gauntlet unequipped', 1800);
         });
+
+        document.getElementById('btn-move-everything').addEventListener('click', () => setMoveEverything(!moveEverythingActive));
+        document.getElementById('btn-moveall-off').addEventListener('click', () => setMoveEverything(false));
 
         document.getElementById('btn-corner-sniper').addEventListener('click', () => {
             if (gauntletPlacingMode) setGauntletPlacingMode(false);
@@ -4309,6 +4753,10 @@
             // Admin tool shortcuts only work while the admin panel is open
             if (adminPanelOpen && !e.ctrlKey && !e.metaKey && !e.altKey) {
                 const k = e.key.toLowerCase();
+                if (k === 'm') {
+                    setMoveEverything(!moveEverythingActive);
+                    return;
+                }
                 if (k === 's') {
                     if (!sniperUnlocked) sniperUnlocked = true;
                     toggleSniperMode();
