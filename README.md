@@ -1,4 +1,4 @@
-# gene23212234.github.io
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -29,6 +29,35 @@
         .mono {
             font-family: 'JetBrains Mono', monospace;
         }
+
+        /* Chess clocks */
+        .game-clock {
+            min-width: 4.6rem;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+        .game-clock.clock-active {
+            background-color: #064e3b;
+            border-color: rgba(52, 211, 153, 0.8);
+            color: #ecfdf5;
+            box-shadow: 0 0 10px rgba(52, 211, 153, 0.35);
+        }
+        .game-clock.clock-low {
+            color: #fecaca;
+            border-color: rgba(239, 68, 68, 0.8);
+        }
+        .game-clock.clock-active.clock-low {
+            background-color: #7f1d1d;
+            animation: pulseCheck 1s infinite;
+        }
+
+        /* Chat */
+        .chat-selectable, .chat-selectable * {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .chat-msg { word-break: break-word; line-height: 1.35; }
 
         /* Chessboard Grid & Aspect Ratio - Expanded to fill viewport cleanly */
         .board-wrapper {
@@ -364,6 +393,99 @@
             100% { opacity: 0; transform: scaleY(1); }
         }
 
+        /* Tycoon + Nuke */
+        .piece.tycoon-piece {
+            filter: drop-shadow(0 0 7px rgba(251, 146, 60, 0.9)) drop-shadow(0 0 12px rgba(239, 68, 68, 0.55));
+            animation: gauntletPulse 2.6s infinite ease-in-out;
+        }
+        .nuke-flash {
+            position: absolute;
+            inset: 0;
+            z-index: 48;
+            pointer-events: none;
+            background: radial-gradient(circle, #ffffff 0%, #fde68a 30%, #f97316 65%, rgba(127, 29, 29, 0.92) 100%);
+            animation: nukeFlash 1.5s ease-out forwards;
+        }
+        @keyframes nukeFlash { 0% { opacity: 0; } 8% { opacity: 1; } 100% { opacity: 0; } }
+        .nuke-ring {
+            position: absolute;
+            width: 10%;
+            aspect-ratio: 1;
+            border-radius: 9999px;
+            border: 6px solid rgba(254, 240, 138, 0.95);
+            box-shadow: 0 0 40px 12px rgba(249, 115, 22, 0.85), inset 0 0 30px rgba(249, 115, 22, 0.7);
+            pointer-events: none;
+            z-index: 47;
+            animation: nukeRing 1.3s ease-out forwards;
+        }
+        @keyframes nukeRing {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(0.2); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(14); }
+        }
+        .nuke-cloud {
+            position: absolute;
+            left: 50%;
+            top: 55%;
+            font-size: clamp(3rem, 12vw, 7rem);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 49;
+            animation: nukeCloud 2.2s ease-out forwards;
+        }
+        @keyframes nukeCloud {
+            0% { opacity: 0; transform: translate(-50%, -20%) scale(0.3); }
+            25% { opacity: 1; }
+            100% { opacity: 0; transform: translate(-50%, -90%) scale(1.6); }
+        }
+        .nuke-missile {
+            position: absolute;
+            z-index: 50;
+            pointer-events: none;
+            filter: drop-shadow(0 0 8px rgba(251, 146, 60, 0.95));
+        }
+        .nuke-missile svg { display: block; width: 100%; height: auto; }
+        .nuke-puff {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(255, 237, 213, 0.95) 0%, rgba(249, 115, 22, 0.65) 50%, rgba(71, 85, 105, 0) 100%);
+            pointer-events: none;
+            z-index: 45;
+            animation: nukePuff 0.85s ease-out forwards;
+        }
+        @keyframes nukePuff {
+            0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.6); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(3.4); }
+        }
+        .nuke-target {
+            position: absolute;
+            width: 16%;
+            aspect-ratio: 1;
+            border-radius: 9999px;
+            border: 3px dashed rgba(239, 68, 68, 0.95);
+            background: radial-gradient(circle, rgba(239, 68, 68, 0.22) 0%, rgba(239, 68, 68, 0) 70%);
+            pointer-events: none;
+            z-index: 44;
+            transform: translate(-50%, -50%);
+            animation: nukeTarget 0.9s linear infinite;
+        }
+        @keyframes nukeTarget {
+            0% { transform: translate(-50%, -50%) scale(1.25) rotate(0deg); opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(0.8) rotate(90deg); opacity: 0.6; }
+        }
+        .nuke-shake { animation: nukeShake 0.7s linear; }
+        @keyframes nukeShake {
+            0%, 100% { transform: translate(0, 0); }
+            10% { transform: translate(-9px, 5px); }
+            25% { transform: translate(8px, -6px); }
+            40% { transform: translate(-7px, -4px); }
+            55% { transform: translate(6px, 6px); }
+            70% { transform: translate(-4px, 3px); }
+            85% { transform: translate(3px, -2px); }
+        }
+
         /* Cosmic Snap Shockwave Flash */
         @keyframes snapShockwave {
             0% {
@@ -649,7 +771,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <span id="top-advantage" class="text-xs font-bold text-emerald-400 mono"></span>
-                    <div id="top-clock" class="hidden mono text-xs sm:text-sm font-semibold px-2.5 py-0.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-300">
+                    <div id="top-clock" class="game-clock hidden mono text-sm sm:text-lg font-bold px-3 py-0.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-300">
                         10:00
                     </div>
                 </div>
@@ -738,7 +860,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <span id="bottom-advantage" class="text-xs font-bold text-emerald-400 mono"></span>
-                    <div id="bottom-clock" class="hidden mono text-xs sm:text-sm font-semibold px-2.5 py-0.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-300">
+                    <div id="bottom-clock" class="game-clock hidden mono text-sm sm:text-lg font-bold px-3 py-0.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-300">
                         10:00
                     </div>
                 </div>
@@ -746,7 +868,7 @@
         </div>
 
         <!-- Right Side Panel: Settings, Status & Move History -->
-        <aside class="player-bar-width lg:w-[310px] xl:w-[330px] lg:max-h-[calc(100vh-90px)] flex flex-col gap-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 shadow-xl">
+        <aside class="player-bar-width lg:w-[310px] xl:w-[330px] lg:max-h-[calc(100vh-90px)] lg:overflow-y-auto custom-scroll flex flex-col gap-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 shadow-xl">
 
             <!-- Game Status Banner -->
             <div id="status-banner" class="rounded-xl p-3 bg-slate-950 border border-slate-800 flex items-center justify-between">
@@ -787,7 +909,7 @@
 
                 <!-- Online (PeerJS) Panel -->
                 <div id="online-panel" class="hidden rounded-xl border border-slate-700 bg-slate-900/70 p-2.5 space-y-2">
-                    <div class="text-[11px] text-slate-400">🌐 Online game (peer-to-peer) — host plays White, guest plays Black</div>
+                    <div class="text-[11px] text-slate-400">🌐 Online game (peer-to-peer) — host plays White, guest plays Black. The host's clock setting applies to both players.</div>
                     <div class="grid grid-cols-2 gap-1.5">
                         <button id="btn-online-create" type="button" class="btn-game px-2 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Create room</button>
                         <button id="btn-online-leave" type="button" class="btn-game px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold">Leave</button>
@@ -811,10 +933,13 @@
                     <div>
                         <label class="block text-[11px] text-slate-400 mb-1">Chess Clock</label>
                         <select id="select-clock" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">
-                            <option value="0" selected>Unlimited</option>
+                            <option value="0">Unlimited</option>
+                            <option value="60">1 Min (Bullet)</option>
                             <option value="180">3 Min (Blitz)</option>
                             <option value="300">5 Min (Blitz)</option>
-                            <option value="600">10 Min (Rapid)</option>
+                            <option value="600" selected>10 Min (Rapid)</option>
+                            <option value="900">15 Min (Rapid)</option>
+                            <option value="1800">30 Min (Classical)</option>
                         </select>
                     </div>
                 </div>
@@ -877,6 +1002,23 @@
                 </div>
             </div>
 
+            <!-- Online Chat (shown only in Online mode) -->
+            <div id="chat-panel" class="hidden">
+                <div class="flex flex-col min-h-[170px] max-h-[260px] bg-slate-950/60 border border-slate-800/80 rounded-xl overflow-hidden">
+                    <div class="px-3.5 py-2 border-b border-slate-800/80 flex items-center justify-between bg-slate-900/50">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">💬 Chat</span>
+                        <span id="chat-state" class="text-[11px] text-slate-500">Not connected</span>
+                    </div>
+                    <div id="chat-messages" class="chat-selectable flex-1 overflow-y-auto custom-scroll p-2 space-y-1 text-xs min-h-[90px]">
+                        <div class="text-slate-500 text-center py-4 italic">Messages with your opponent appear here.</div>
+                    </div>
+                    <div class="flex gap-1.5 p-2 border-t border-slate-800/80 bg-slate-900/40">
+                        <input id="chat-input" type="text" maxlength="200" autocomplete="off" placeholder="Message your opponent…" class="min-w-0 flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">
+                        <button id="btn-chat-send" type="button" class="btn-game px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold">Send</button>
+                    </div>
+                </div>
+            </div>
+
             <!-- Quick Toast Notification -->
             <div id="toast-msg" class="hidden text-center text-xs py-1.5 px-3 rounded-lg bg-slate-800 text-amber-300 border border-slate-700">
                 PGN copied to clipboard!
@@ -924,6 +1066,15 @@
                     <span>🕶️</span><span>Black</span>
                 </button>
             </div>
+            <div class="text-[11px] text-slate-400 mt-3 mb-1">The Tycoon <span class="mono text-slate-500">(moves like a queen • click twice: NUKE)</span></div>
+            <div class="grid grid-cols-2 gap-1.5">
+                <button id="btn-tycoon-w" type="button" class="btn-game px-2 py-2 rounded-xl bg-slate-950 hover:bg-orange-950/90 border border-orange-400/65 text-orange-200 font-semibold text-xs flex items-center justify-center gap-1">
+                    <span>💼</span><span>White</span>
+                </button>
+                <button id="btn-tycoon-b" type="button" class="btn-game px-2 py-2 rounded-xl bg-slate-950 hover:bg-orange-950/90 border border-orange-400/65 text-orange-200 font-semibold text-xs flex items-center justify-center gap-1">
+                    <span>💼</span><span>Black</span>
+                </button>
+            </div>
             <div class="text-[11px] text-slate-400 mt-3 mb-1">Special</div>
             <button id="btn-the-rook" type="button" class="w-full btn-game px-2 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-red-600 hover:from-amber-400 hover:to-red-500 border border-amber-200 text-white font-extrabold text-xs flex items-center justify-center gap-1.5">
                 <span>♜</span><span>THE ROOOOOOK!!!!</span>
@@ -960,16 +1111,35 @@
             q: 900,
             k: 20000,
             g: 1500,
-            j: 1500
+            j: 1500,
+            t: 1500
         };
 
         const PIECE_SYMBOLS = {
-            w: { k: '♔', q: '♕', r: '♖', b: '♗', n: '♘', p: '♙', g: '🧤', j: '🕶️' },
-            b: { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟', g: '🧤', j: '🕶️' }
+            w: { k: '♔', q: '♕', r: '♖', b: '♗', n: '♘', p: '♙', g: '🧤', j: '🕶️', t: '💼' },
+            b: { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟', g: '🧤', j: '🕶️', t: '💼' }
         };
 
         // Classic Staunton / Cburnett-style vector chess pieces
         function getPieceSVG(color, type) {
+            if (type === 't') {
+                const base = color === 'w' ? '#f8fafc' : '#1e293b';
+                const rim = color === 'w' ? '#64748b' : '#e2e8f0';
+                return `<svg viewBox="0 0 64 64" aria-hidden="true">
+                    <ellipse cx="32" cy="58" rx="21" ry="4" fill="${base}" stroke="${rim}" stroke-width="1.5"/>
+                    <path d="M10 58 C10 44 20 38 32 38 C44 38 54 44 54 58 Z" fill="#0b0f19" stroke="${rim}" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M24 38 L32 52 L40 38 Z" fill="#f8fafc"/>
+                    <path d="M30 41 L34 41 L35.5 54 L32 57 L28.5 54 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1"/>
+                    <path d="M29.3 40.5 L34.7 40.5 L33.3 44 L30.7 44 Z" fill="#b91c1c"/>
+                    <rect x="28" y="33" width="8" height="7" fill="#ea8a2f"/>
+                    <ellipse cx="32" cy="24" rx="12" ry="13" fill="#f59e42" stroke="#9a4a0b" stroke-width="2"/>
+                    <path d="M19 23 C16 9 34 4 45 12 C49 15 47 20 45 23 C41 15 28 14 19 23 Z" fill="#facc15" stroke="#a16207" stroke-width="1.5" stroke-linejoin="round"/>
+                    <circle cx="27" cy="25" r="1.7" fill="#1f2937"/>
+                    <circle cx="37" cy="25" r="1.7" fill="#1f2937"/>
+                    <path d="M24.5 21.5 L29.5 22.5 M39.5 21.5 L34.5 22.5" stroke="#a16207" stroke-width="1.4" stroke-linecap="round"/>
+                    <path d="M27 31 Q32 34 37 31" fill="none" stroke="#7c2d12" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>`;
+            }
             if (type === 'j') {
                 const uniform = color === 'w' ? '#1e293b' : '#0f172a';
                 const trim = color === 'w' ? '#e2e8f0' : '#a78bfa';
@@ -1100,6 +1270,23 @@
                         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
                         osc.start(now);
                         osc.stop(now + 0.43);
+                    } else if (type === 'launch') {
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(90, now);
+                        osc.frequency.exponentialRampToValueAtTime(520, now + 1.4);
+                        gain.gain.setValueAtTime(0.05, now);
+                        gain.gain.linearRampToValueAtTime(0.16, now + 1.2);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+                        osc.start(now);
+                        osc.stop(now + 1.52);
+                    } else if (type === 'nuke') {
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(900, now);
+                        osc.frequency.exponentialRampToValueAtTime(35, now + 1.1);
+                        gain.gain.setValueAtTime(0.38, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+                        osc.start(now);
+                        osc.stop(now + 1.22);
                     } else if (type === 'gameover') {
                         osc.type = 'triangle';
                         osc.frequency.setValueAtTime(440, now);
@@ -1218,7 +1405,7 @@
                     while (this.inBounds(nr, nc)) {
                         const p = b[nr][nc];
                         if (p) {
-                            if (p.color === attackerColor && (p.type === 'r' || p.type === 'q' || p.type === 'g' || p.type === 'j')) return true;
+                            if (p.color === attackerColor && (p.type === 'r' || p.type === 'q' || p.type === 'g' || p.type === 'j' || p.type === 't')) return true;
                             break;
                         }
                         nr += dr;
@@ -1233,7 +1420,7 @@
                     while (this.inBounds(nr, nc)) {
                         const p = b[nr][nc];
                         if (p) {
-                            if (p.color === attackerColor && (p.type === 'b' || p.type === 'q' || p.type === 'g' || p.type === 'j')) return true;
+                            if (p.color === attackerColor && (p.type === 'b' || p.type === 'q' || p.type === 'g' || p.type === 'j' || p.type === 't')) return true;
                             break;
                         }
                         nr += dr;
@@ -1383,10 +1570,10 @@
                     }
                 } else {
                     const dirs = [];
-                    if (piece.type === 'r' || piece.type === 'q' || piece.type === 'g' || piece.type === 'j') {
+                    if (piece.type === 'r' || piece.type === 'q' || piece.type === 'g' || piece.type === 'j' || piece.type === 't') {
                         dirs.push([-1, 0], [1, 0], [0, -1], [0, 1]);
                     }
-                    if (piece.type === 'b' || piece.type === 'q' || piece.type === 'g' || piece.type === 'j') {
+                    if (piece.type === 'b' || piece.type === 'q' || piece.type === 'g' || piece.type === 'j' || piece.type === 't') {
                         dirs.push([-1, -1], [-1, 1], [1, -1], [1, 1]);
                     }
 
@@ -1893,6 +2080,7 @@
         let clockSecondsInitial = 0;
         let clocks = { w: 600, b: 600 };
         let clockInterval = null;
+        let clockLastTick = 0;
 
         // Secret Sniper Mode State
         let sniperUnlocked = false;
@@ -1909,7 +2097,12 @@
         // Infinity Gauntlet Corner Button State
         let gauntletSpawnColor = 'w';
         let gauntletPlacingMode = false;
-        let spawnPieceType = 'g'; // 'g' = Gauntlet, 'j' = Gojo
+        let spawnPieceType = 'g'; // 'g' = Gauntlet, 'j' = Gojo, 't' = Tycoon
+        function spawnInfo(type) {
+            if (type === 'j') return { emoji: '🕶️', name: 'Gojo', power: 'use Hollow Purple' };
+            if (type === 't') return { emoji: '💼', name: 'Tycoon', power: 'NUKE the enemy' };
+            return { emoji: '🧤', name: 'Gauntlet', power: 'Snap' };
+        }
 
         // Online (PeerJS) state
         let netPeer = null;
@@ -1922,6 +2115,8 @@
         let netBusy = false;
         let netQueue = [];
         let hollowPurpleBusy = false;
+        let nukeBusy = false;
+        let nukeToken = 0;
 
         // DOM Elements
         const chessboardEl = document.getElementById('chessboard');
@@ -2022,10 +2217,14 @@
 
         // Clock Functions
         function formatClock(sec) {
-            const safe = Math.max(0, Math.floor(sec));
+            if (sec > 0 && sec < 10) {
+                const t = Math.floor(sec * 10) / 10;
+                return `00:0${t.toFixed(1)}`;
+            }
+            const safe = Math.max(0, Math.ceil(sec - 0.001));
             const m = Math.floor(safe / 60);
-            const s = safe % 60;
-            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            const ss = safe % 60;
+            return `${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
         }
 
         function stopClock() {
@@ -2035,25 +2234,41 @@
             }
         }
 
+        // Clock is timestamp-based (stays accurate in background tabs) and only
+        // starts running after the first move has been played.
         function startClock() {
             stopClock();
             if (clockSecondsInitial <= 0 || isGameOver || gameMode === 'sandbox') return;
-            clockInterval = setInterval(() => {
-                if (isGameOver || pendingPromotionMoves || gameMode === 'sandbox') return;
-                const activeColor = engine.turn;
-                clocks[activeColor] = Math.max(0, clocks[activeColor] - 1);
-                updateClockUI();
-                if (clocks[activeColor] <= 0) {
-                    stopClock();
-                    isGameOver = true;
-                    const winner = activeColor === 'w' ? 'b' : 'w';
-                    gameOverIconEl.textContent = '⏰';
-                    gameOverTitleEl.textContent = 'Time Out!';
-                    gameOverSubtitleEl.textContent = winner === 'w' ? 'White wins on time.' : 'Black wins on time.';
-                    gameOverModalEl.classList.remove('hidden');
-                    sfx.play('gameover');
-                }
-            }, 1000);
+            clockLastTick = Date.now();
+            clockInterval = setInterval(clockTick, 200);
+        }
+
+        function clockTick() {
+            const now = Date.now();
+            const dt = (now - clockLastTick) / 1000;
+            clockLastTick = now;
+            if (isGameOver || pendingPromotionMoves || gameMode === 'sandbox') return;
+            if (engine.history.length === 0) return;
+            if (gameMode === 'online' && (!netConnected() || netBusy)) return;
+            const activeColor = engine.turn;
+            clocks[activeColor] = Math.max(0, clocks[activeColor] - dt);
+            updateClockUI();
+            if (clocks[activeColor] <= 0) declareTimeout(activeColor);
+        }
+
+        function declareTimeout(loser) {
+            if (engine.forcedResult || isGameOver) return;
+            stopClock();
+            clocks[loser] = 0;
+            const winner = loser === 'w' ? 'b' : 'w';
+            engine.forcedResult = { state: 'gameover', reason: 'timeout', winner };
+            isGameOver = true;
+            sfx.play('gameover');
+            updateUI(150); // in online games this also syncs the result to the opponent
+        }
+
+        function clockRunning() {
+            return !!clockInterval && !isGameOver && engine.history.length > 0 && gameMode !== 'sandbox';
         }
 
         function updateClockUI() {
@@ -2068,9 +2283,13 @@
 
             const topColor = flippedBoard ? 'w' : 'b';
             const bottomColor = flippedBoard ? 'b' : 'w';
+            const running = clockRunning();
 
-            topClockEl.textContent = formatClock(clocks[topColor]);
-            bottomClockEl.textContent = formatClock(clocks[bottomColor]);
+            [[topClockEl, topColor], [bottomClockEl, bottomColor]].forEach(([el, color]) => {
+                el.textContent = formatClock(clocks[color]);
+                el.classList.toggle('clock-active', running && engine.turn === color);
+                el.classList.toggle('clock-low', clocks[color] <= Math.min(30, clockSecondsInitial * 0.1 + 10));
+            });
         }
 
         // Canvas Ballistics & Cosmic Snap FX
@@ -2262,6 +2481,198 @@
             } else {
                 updateUI();
             }
+        }
+
+        const NUKE_MISSILE_SVG = `<svg viewBox="0 0 24 64" aria-hidden="true">
+            <path d="M8 46 L16 46 L12 63 Z" fill="#fb923c"/>
+            <path d="M9.5 46 L14.5 46 L12 56 Z" fill="#fef08a"/>
+            <path d="M6 36 L0 54 L6 48 Z M18 36 L24 54 L18 48 Z" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1"/>
+            <path d="M12 0 C16 8 18 18 18 30 L18 46 L6 46 L6 30 C6 18 8 8 12 0 Z" fill="#e5e7eb" stroke="#475569" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M12 0 C14.6 5 16 10 16.6 15 L7.4 15 C8 10 9.4 5 12 0 Z" fill="#dc2626"/>
+            <rect x="6.5" y="24" width="11" height="5" fill="#facc15"/>
+            <circle cx="12" cy="38" r="2.4" fill="#475569"/>
+        </svg>`;
+
+        function nukeFlight(from, to, done) {
+            const rect = boardWrapperEl.getBoundingClientRect();
+            const sq = rect.width / 8;
+            const missile = document.createElement('div');
+            missile.className = 'nuke-missile';
+            missile.style.width = `${sq * 0.5}px`;
+            missile.innerHTML = NUKE_MISSILE_SVG;
+            const dx = to.x - from.x;
+            const dy = to.y - from.y;
+            const ang = Math.atan2(dy, dx) + Math.PI / 2; // missile art points up
+            missile.style.left = `${from.x}px`;
+            missile.style.top = `${from.y}px`;
+            missile.style.transform = `translate(-50%, -50%) rotate(${ang}rad)`;
+            boardWrapperEl.appendChild(missile);
+
+            const dist = Math.hypot(dx, dy);
+            const dur = Math.max(1500, Math.min(2400, 1200 + dist * 1.4));
+            const t0 = performance.now();
+            let lastPuff = 0;
+            const step = (now) => {
+                const t = Math.min(1, (now - t0) / dur);
+                const e = t * t; // slow launch, then accelerates toward the target
+                const x = from.x + dx * e;
+                const y = from.y + dy * e;
+                missile.style.left = `${x}px`;
+                missile.style.top = `${y}px`;
+                if (now - lastPuff > 40) {
+                    lastPuff = now;
+                    const puff = document.createElement('div');
+                    puff.className = 'nuke-puff';
+                    const back = sq * 0.55;
+                    const ux = dist > 0 ? dx / dist : 0;
+                    const uy = dist > 0 ? dy / dist : 1;
+                    puff.style.left = `${x - ux * back}px`;
+                    puff.style.top = `${y - uy * back}px`;
+                    boardWrapperEl.appendChild(puff);
+                    setTimeout(() => puff.remove(), 900);
+                }
+                if (t < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    missile.remove();
+                    done();
+                }
+            };
+            requestAnimationFrame(step);
+        }
+
+        function nukeExplosion(pt, goneCount) {
+            sfx.play('nuke');
+            const rect = boardWrapperEl.getBoundingClientRect();
+
+            const flash = document.createElement('div');
+            flash.className = 'nuke-flash';
+            boardWrapperEl.appendChild(flash);
+            setTimeout(() => flash.remove(), 1550);
+
+            const ring = document.createElement('div');
+            ring.className = 'nuke-ring';
+            ring.style.left = `${pt.x}px`;
+            ring.style.top = `${pt.y}px`;
+            boardWrapperEl.appendChild(ring);
+            setTimeout(() => ring.remove(), 1350);
+
+            const cloud = document.createElement('div');
+            cloud.className = 'nuke-cloud';
+            cloud.textContent = '☢️';
+            cloud.style.left = `${pt.x}px`;
+            cloud.style.top = `${pt.y}px`;
+            boardWrapperEl.appendChild(cloud);
+            setTimeout(() => cloud.remove(), 2250);
+
+            const callout = document.createElement('div');
+            callout.className = 'snap-callout';
+            callout.textContent = goneCount > 0 ? `☢️ DIRECT HIT! (${goneCount} GONE)` : '☢️ DIRECT HIT!';
+            callout.style.left = `${rect.width * 0.5}px`;
+            callout.style.top = `${rect.height * 0.5}px`;
+            boardWrapperEl.appendChild(callout);
+            setTimeout(() => callout.remove(), 1950);
+
+            boardWrapperEl.classList.add('nuke-shake');
+            setTimeout(() => boardWrapperEl.classList.remove('nuke-shake'), 750);
+        }
+
+        function spawnNukeDebris(squares) {
+            const palette = ['#fb923c', '#f97316', '#facc15', '#ef4444', '#94a3b8', '#fef3c7'];
+            for (const item of squares) {
+                const pt = getSquareCenterPx(item.r, item.c);
+                for (let i = 0; i < 26; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 1.2 + Math.random() * 4.2;
+                    sniperParticles.push({
+                        x: pt.x + (Math.random() - 0.5) * 22,
+                        y: pt.y + (Math.random() - 0.5) * 22,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - 1.2,
+                        size: 2.5 + Math.random() * 4.5,
+                        color: palette[i % palette.length],
+                        alpha: 1,
+                        decay: 0.007 + Math.random() * 0.009
+                    });
+                }
+            }
+        }
+
+        // Launch -> flight -> impact. onImpact(pt, enemySquares) runs at the moment of the explosion.
+        function runNukeSequence(r, c, color, onImpact) {
+            const rect = boardWrapperEl.getBoundingClientRect();
+            const enemies = [];
+            let sx = 0, sy = 0;
+            for (let rr = 0; rr < 8; rr++) {
+                for (let cc = 0; cc < 8; cc++) {
+                    const pc = engine.board[rr][cc];
+                    if (pc && pc.color !== color) {
+                        const pt = getSquareCenterPx(rr, cc);
+                        enemies.push({ r: rr, c: cc, piece: { ...pc } });
+                        sx += pt.x;
+                        sy += pt.y;
+                    }
+                }
+            }
+            const to = enemies.length ? { x: sx / enemies.length, y: sy / enemies.length } : { x: rect.width / 2, y: rect.height / 2 };
+            const from = getSquareCenterPx(r, c);
+
+            sfx.play('launch');
+
+            const target = document.createElement('div');
+            target.className = 'nuke-target';
+            target.style.left = `${to.x}px`;
+            target.style.top = `${to.y}px`;
+            boardWrapperEl.appendChild(target);
+
+            const warn = document.createElement('div');
+            warn.className = 'snap-callout';
+            warn.textContent = '☢️ NUKE LAUNCHED!';
+            warn.style.left = `${Math.min(rect.width * 0.8, Math.max(rect.width * 0.2, from.x))}px`;
+            warn.style.top = `${Math.min(rect.height - 20, from.y + rect.width / 8 * 0.95)}px`;
+            boardWrapperEl.appendChild(warn);
+            setTimeout(() => warn.remove(), 1850);
+
+            nukeFlight(from, to, () => {
+                target.remove();
+                onImpact(to, enemies);
+            });
+        }
+
+        function triggerTycoonNuke(r, c) {
+            const tycoon = engine.board[r][c];
+            if (!tycoon || tycoon.type !== 't' || nukeBusy) return;
+            nukeBusy = true;
+            const token = ++nukeToken;
+            selectedSquare = null;
+            legalMovesForSelected = [];
+            renderBoard();
+
+            runNukeSequence(r, c, tycoon.color, () => {
+                if (token !== nukeToken) return; // game was reset mid-flight
+                const gone = engine.snapEnemyArmy(tycoon.color, { r, c });
+                nukeExplosion(lastNukePoint(gone), gone.length);
+                spawnNukeDebris(gone);
+                startFxLoop();
+                pendingNetFx = { kind: 'nuke', r, c, color: tycoon.color };
+
+                const status = engine.getGameStatus();
+                // Hold the game-over screen back so the explosion can be seen
+                updateUI(status.state === 'gameover' ? 3600 : 750);
+                nukeBusy = false;
+            });
+        }
+
+        function lastNukePoint(gone) {
+            const rect = boardWrapperEl.getBoundingClientRect();
+            if (!gone.length) return { x: rect.width / 2, y: rect.height / 2 };
+            let sx = 0, sy = 0;
+            for (const g of gone) {
+                const pt = getSquareCenterPx(g.r, g.c);
+                sx += pt.x;
+                sy += pt.y;
+            }
+            return { x: sx / gone.length, y: sy / gone.length };
         }
 
         function triggerGauntletSnap(r, c) {
@@ -2574,7 +2985,7 @@
                     const piece = engine.board[r][c];
                     if (piece) {
                         const pieceEl = document.createElement('div');
-                        pieceEl.className = `piece${piece.type === 'g' ? ' gauntlet-piece' : piece.type === 'j' ? ' gojo-piece' : ''}`;
+                        pieceEl.className = `piece${piece.type === 'g' ? ' gauntlet-piece' : piece.type === 'j' ? ' gojo-piece' : piece.type === 't' ? ' tycoon-piece' : ''}`;
                         pieceEl.innerHTML = getPieceSVG(piece.color, piece.type);
                         sqEl.appendChild(pieceEl);
                     }
@@ -2626,6 +3037,7 @@
                 { key: 'w-p', color: 'w', type: 'p', label: 'White Pawn' },
                 { key: 'w-g', color: 'w', type: 'g', label: 'White Gauntlet' },
                 { key: 'w-j', color: 'w', type: 'j', label: 'White Gojo' },
+                { key: 'w-t', color: 'w', type: 't', label: 'White Tycoon' },
                 { key: 'erase', kind: 'erase', label: 'Erase Piece' },
                 { key: 'b-k', color: 'b', type: 'k', label: 'Black King' },
                 { key: 'b-q', color: 'b', type: 'q', label: 'Black Queen' },
@@ -2634,7 +3046,8 @@
                 { key: 'b-n', color: 'b', type: 'n', label: 'Black Knight' },
                 { key: 'b-p', color: 'b', type: 'p', label: 'Black Pawn' },
                 { key: 'b-g', color: 'b', type: 'g', label: 'Black Gauntlet' },
-                { key: 'b-j', color: 'b', type: 'j', label: 'Black Gojo' }
+                { key: 'b-j', color: 'b', type: 'j', label: 'Black Gojo' },
+                { key: 'b-t', color: 'b', type: 't', label: 'Black Tycoon' }
             ];
 
             for (const item of items) {
@@ -2745,6 +3158,7 @@
 
         // Square Click Handler
         function handleSquareClick(r, c) {
+            if (nukeBusy) return;
             // Hidden admin trigger: click g4 five times in quick succession
             if (r === 4 && c === 6) {
                 secretClickCount++;
@@ -2782,7 +3196,7 @@
 
                 const sideLabel = gauntletSpawnColor === 'w' ? 'White' : 'Black';
                 const sqLabel = FILES[c] + (8 - r);
-                showToast(`🧤 ${sideLabel} ${spawnPieceType === 'j' ? 'Gojo' : 'Gauntlet'} spawned on ${sqLabel}! Click it twice to ${spawnPieceType === 'j' ? 'use Hollow Purple' : 'Snap'}.`, 3400);
+                showToast(`${spawnInfo(spawnPieceType).emoji} ${sideLabel} ${spawnInfo(spawnPieceType).name} spawned on ${sqLabel}! Click it twice to ${spawnInfo(spawnPieceType).power}.`, 3400);
                 return;
             }
 
@@ -2808,11 +3222,12 @@
                     return;
                 }
 
-                if (clickedPiece && (clickedPiece.type === 'g' || clickedPiece.type === 'j') &&
+                if (clickedPiece && (clickedPiece.type === 'g' || clickedPiece.type === 'j' || clickedPiece.type === 't') &&
                     selectedSquare && selectedSquare.r === r && selectedSquare.c === c) {
                     selectedSquare = null;
                     legalMovesForSelected = [];
                     if (clickedPiece.type === 'g') triggerGauntletSnap(r, c);
+                    else if (clickedPiece.type === 't') triggerTycoonNuke(r, c);
                     else triggerHollowPurple(r, c);
                     return;
                 }
@@ -2854,11 +3269,12 @@
             if ((gameMode === 'ai' || gameMode === 'online') && engine.turn !== playerSide) return;
 
             // Admin figures: first click selects (they move like a queen), second click on the same square activates the power
-            if (clickedPiece && (clickedPiece.type === 'g' || clickedPiece.type === 'j') && clickedPiece.color === engine.turn &&
+            if (clickedPiece && (clickedPiece.type === 'g' || clickedPiece.type === 'j' || clickedPiece.type === 't') && clickedPiece.color === engine.turn &&
                 selectedSquare && selectedSquare.r === r && selectedSquare.c === c) {
                 selectedSquare = null;
                 legalMovesForSelected = [];
                 if (clickedPiece.type === 'g') triggerGauntletSnap(r, c);
+                else if (clickedPiece.type === 't') triggerTycoonNuke(r, c);
                 else triggerHollowPurple(r, c);
                 return;
             }
@@ -2881,6 +3297,7 @@
                 renderBoard();
                 if (clickedPiece.type === 'g') showToast('🧤 Click the Gauntlet again to Snap — or move it like a queen', 2200);
                 if (clickedPiece.type === 'j') showToast('🟣 Click Gojo again for Hollow Purple — or move him like a queen', 2200);
+                if (clickedPiece.type === 't') showToast('☢️ Click the Tycoon again to NUKE — or move him like a queen', 2200);
             } else {
                 selectedSquare = null;
                 legalMovesForSelected = [];
@@ -3091,14 +3508,14 @@
             }
             lastNetState = str;
             try {
-                netConn.send({ t: 'state', s: str, fx: pendingNetFx });
+                netConn.send({ t: 'state', s: str, fx: pendingNetFx, clk: { w: clocks.w, b: clocks.b }, init: clockSecondsInitial });
             } catch (err) {
                 netSetStatus('Failed to send move — connection lost?');
             }
             pendingNetFx = null;
         }
 
-        function applyNetState(str) {
+        function applyNetState(str, meta) {
             netApplying = true;
             try {
                 clearTimeout(gameOverModalTimer);
@@ -3110,14 +3527,21 @@
                 isGameOver = false;
                 gameOverModalEl.classList.add('hidden');
                 lastNetState = serializeNetState();
+                if (meta && typeof meta.init === 'number') {
+                    clockSecondsInitial = meta.init;
+                    if (meta.clk && isFinite(meta.clk.w) && isFinite(meta.clk.b)) {
+                        clocks = { w: Number(meta.clk.w), b: Number(meta.clk.b) };
+                    }
+                }
                 const st = engine.getGameStatus();
                 if (st.state === 'gameover') {
                     stopClock();
                     sfx.play('gameover');
                 } else {
                     sfx.play('move');
+                    if (clockSecondsInitial > 0) startClock(); else stopClock();
                 }
-                updateUI();
+                updateUI(meta && meta.fx && meta.fx.kind === 'nuke' ? 3000 : undefined);
             } finally {
                 netApplying = false;
             }
@@ -3145,18 +3569,94 @@
             netBusy = true;
             const m = netQueue.shift();
             const finish = () => {
-                applyNetState(m.s);
+                applyNetState(m.s, m);
                 netBusy = false;
                 netPump();
             };
             const fx = m.fx;
             if (fx && fx.kind === 'hollow') triggerHollowPurple(fx.r, fx.c, { fxOnly: true, color: fx.color, done: finish });
             else if (fx && fx.kind === 'snap') playSnapVisual(finish);
+            else if (fx && fx.kind === 'nuke') {
+                nukeBusy = true;
+                runNukeSequence(fx.r, fx.c, fx.color || (engine.board[fx.r]?.[fx.c]?.color) || 'w', (pt, enemies) => {
+                    nukeExplosion(pt, enemies.length);
+                    spawnNukeDebris(enemies);
+                    startFxLoop();
+                    setTimeout(() => { nukeBusy = false; finish(); }, 700);
+                });
+            }
             else if (fx && fx.kind === 'rook' && !rookAnimBusy) playRookOverlay(finish);
             else finish();
         }
 
+        function chatAdd(kind, text) {
+            const box = document.getElementById('chat-messages');
+            if (!box) return;
+            if (!box.dataset.started) {
+                box.innerHTML = '';
+                box.dataset.started = '1';
+            }
+            const row = document.createElement('div');
+            row.className = 'chat-msg';
+            if (kind === 'sys') {
+                row.className += ' text-center text-[11px] italic text-slate-500';
+                row.textContent = text;
+            } else {
+                const who = document.createElement('span');
+                const theirSide = onlineSide === 'w' ? 'Black' : 'White';
+                who.className = kind === 'me' ? 'font-semibold text-emerald-400' : 'font-semibold text-amber-300';
+                who.textContent = (kind === 'me' ? 'You' : theirSide) + ': ';
+                const body = document.createElement('span');
+                body.className = 'text-slate-200';
+                body.textContent = text;
+                row.appendChild(who);
+                row.appendChild(body);
+            }
+            box.appendChild(row);
+            while (box.children.length > 200) box.removeChild(box.firstChild);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function chatReset() {
+            const box = document.getElementById('chat-messages');
+            if (!box) return;
+            delete box.dataset.started;
+            box.innerHTML = '<div class="text-slate-500 text-center py-4 italic">Messages with your opponent appear here.</div>';
+        }
+
+        function chatSyncState() {
+            const el = document.getElementById('chat-state');
+            if (!el) return;
+            el.textContent = netConnected() ? 'Connected' : 'Not connected';
+            el.className = netConnected() ? 'text-[11px] text-emerald-400' : 'text-[11px] text-slate-500';
+        }
+
+        function chatSend() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 200);
+            if (!text) return;
+            if (!netConnected()) {
+                chatAdd('sys', 'Not connected — message not sent.');
+                return;
+            }
+            try {
+                netConn.send({ t: 'chat', text });
+                chatAdd('me', text);
+                input.value = '';
+            } catch (err) {
+                chatAdd('sys', 'Failed to send message.');
+            }
+        }
+
         function netHandleData(m) {
+            if (m && m.t === 'chat' && typeof m.text === 'string') {
+                const clean = m.text.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 200);
+                if (clean) {
+                    chatAdd('them', clean);
+                    sfx.play('move');
+                }
+                return;
+            }
             if (!m || m.t !== 'state' || typeof m.s !== 'string') return;
             netQueue.push(m);
             netPump();
@@ -3172,6 +3672,8 @@
             netBusy = false;
             lastNetState = '';
             netSetStatus('Not connected');
+            chatReset();
+            chatSyncState();
         }
 
         function netRandomCode() {
@@ -3188,6 +3690,8 @@
                 flippedBoard = playerSide === 'b';
                 netSetStatus(`Connected — you are ${playerSide === 'w' ? 'White' : 'Black'}`);
                 showToast('🌐 Opponent connected!', 2000);
+                chatAdd('sys', 'Opponent connected.');
+                chatSyncState();
                 if (netRole === 'host') {
                     startNewGame(); // fresh game, sent to the guest automatically
                 } else {
@@ -3199,6 +3703,8 @@
                 if (netConn === c) {
                     netConn = null;
                     netSetStatus('Opponent disconnected.');
+                    chatAdd('sys', 'Opponent disconnected.');
+                    chatSyncState();
                     updateUI();
                 }
             });
@@ -3274,6 +3780,7 @@
             document.getElementById('player-side-group').classList.toggle('hidden', modeVal !== 'ai');
             document.getElementById('sandbox-tools').classList.toggle('hidden', modeVal !== 'sandbox');
             document.getElementById('online-panel').classList.toggle('hidden', modeVal !== 'online');
+            document.getElementById('chat-panel').classList.toggle('hidden', modeVal !== 'online');
             if (modeVal !== 'online' && (netPeer || netConn)) netTeardown();
             if (modeVal === 'sandbox') {
                 gameMode = 'sandbox';
@@ -3286,6 +3793,8 @@
         }
 
         function startNewGame() {
+            nukeToken++;
+            nukeBusy = false;
             clearTimeout(aiTimeoutId);
             clearTimeout(gameOverModalTimer);
             stopClock();
@@ -3296,7 +3805,6 @@
             clockSecondsInitial = parseInt(document.getElementById('select-clock').value, 10) || 0;
             if (gameMode === 'online') {
                 playerSide = onlineSide;
-                clockSecondsInitial = 0; // clocks are not synced online
             }
 
             clocks = {
@@ -3343,6 +3851,10 @@
             document.getElementById('btn-gauntlet-b').className = on('g', 'b') ? ACTIVE_G : IDLE_G;
             document.getElementById('btn-gojo-w').className = on('j', 'w') ? ACTIVE_J : IDLE_J;
             document.getElementById('btn-gojo-b').className = on('j', 'b') ? ACTIVE_J : IDLE_J;
+            const IDLE_T = 'btn-game px-2 py-2 rounded-xl bg-slate-950 hover:bg-orange-950/90 border border-orange-400/65 text-orange-200 font-semibold text-xs flex items-center justify-center gap-1';
+            const ACTIVE_T = 'btn-game px-2 py-2 rounded-xl bg-gradient-to-r from-orange-400 to-red-500 border border-orange-200 text-slate-950 font-bold text-xs flex items-center justify-center gap-1 ring-2 ring-orange-300';
+            document.getElementById('btn-tycoon-w').className = on('t', 'w') ? ACTIVE_T : IDLE_T;
+            document.getElementById('btn-tycoon-b').className = on('t', 'b') ? ACTIVE_T : IDLE_T;
             unequipBtn.classList.toggle('hidden', !gauntletPlacingMode);
             unequipBtn.classList.toggle('flex', gauntletPlacingMode);
         }
@@ -3352,7 +3864,7 @@
             syncCornerGauntletButtonUI();
             if (gauntletPlacingMode) {
                 const sideName = color === 'w' ? 'White' : 'Black';
-                gauntletHudTextEl.textContent = `CLICK ANY SQUARE TO SPAWN ${sideName.toUpperCase()} ${spawnPieceType === 'j' ? 'GOJO' : 'GAUNTLET'} • [ESC] CANCEL`;
+                gauntletHudTextEl.textContent = `CLICK ANY SQUARE TO SPAWN ${sideName.toUpperCase()} ${spawnInfo(spawnPieceType).name.toUpperCase()} • [ESC] CANCEL`;
             }
         }
 
@@ -3366,10 +3878,10 @@
                 renderBoard();
 
                 const sideName = gauntletSpawnColor === 'w' ? 'White' : 'Black';
-                gauntletHudTextEl.textContent = `CLICK ANY SQUARE TO SPAWN ${sideName.toUpperCase()} ${spawnPieceType === 'j' ? 'GOJO' : 'GAUNTLET'} • [ESC] CANCEL`;
+                gauntletHudTextEl.textContent = `CLICK ANY SQUARE TO SPAWN ${sideName.toUpperCase()} ${spawnInfo(spawnPieceType).name.toUpperCase()} • [ESC] CANCEL`;
                 gauntletHudEl.classList.remove('hidden');
                 boardWrapperEl.classList.add('gauntlet-placing');
-                showToast(`${spawnPieceType === 'j' ? '🕶️' : '🧤'} ${sideName} ${spawnPieceType === 'j' ? 'Gojo' : 'Gauntlet'} equipped — click any square to spawn or click Unequip`, 3400);
+                showToast(`${spawnInfo(spawnPieceType).emoji} ${sideName} ${spawnInfo(spawnPieceType).name} equipped — click any square to spawn or click Unequip`, 3400);
             } else {
                 gauntletHudEl.classList.add('hidden');
                 boardWrapperEl.classList.remove('gauntlet-placing');
@@ -3488,7 +4000,7 @@
         });
 
         document.getElementById('btn-undo').addEventListener('click', () => {
-            if (isAiThinking) return;
+            if (isAiThinking || nukeBusy) return;
             clearTimeout(gameOverModalTimer);
             isGameOver = false;
             gameOverModalEl.classList.add('hidden');
@@ -3588,17 +4100,26 @@
             spawnPieceType = type;
             setGauntletSpawnColor(color);
             if (!gauntletPlacingMode) setGauntletPlacingMode(true);
-            showToast(`${type === 'j' ? '🕶️' : '🧤'} ${color === 'w' ? 'White' : 'Black'} ${type === 'j' ? 'Gojo' : 'Gauntlet'} selected — click any square to spawn`, 2400);
+            showToast(`${spawnInfo(type).emoji} ${color === 'w' ? 'White' : 'Black'} ${spawnInfo(type).name} selected — click any square to spawn`, 2400);
         }
         document.getElementById('btn-gauntlet-w').addEventListener('click', () => equipSpawnPiece('g', 'w'));
         document.getElementById('btn-gauntlet-b').addEventListener('click', () => equipSpawnPiece('g', 'b'));
         document.getElementById('btn-gojo-w').addEventListener('click', () => equipSpawnPiece('j', 'w'));
         document.getElementById('btn-gojo-b').addEventListener('click', () => equipSpawnPiece('j', 'b'));
+        document.getElementById('btn-tycoon-w').addEventListener('click', () => equipSpawnPiece('t', 'w'));
+        document.getElementById('btn-tycoon-b').addEventListener('click', () => equipSpawnPiece('t', 'b'));
         document.getElementById('btn-the-rook').addEventListener('click', triggerTheRook);
         document.getElementById('btn-online-create').addEventListener('click', netCreateRoom);
         document.getElementById('btn-online-join').addEventListener('click', () => netJoinRoom(document.getElementById('input-online-code').value));
         document.getElementById('input-online-code').addEventListener('keydown', (e) => {
             if (e.key === 'Enter') netJoinRoom(e.target.value);
+        });
+        document.getElementById('btn-chat-send').addEventListener('click', chatSend);
+        document.getElementById('chat-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                chatSend();
+            }
         });
         document.getElementById('btn-online-leave').addEventListener('click', () => {
             netTeardown();
