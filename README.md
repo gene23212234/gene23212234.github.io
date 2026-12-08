@@ -98,6 +98,21 @@
             }
         }
 
+
+
+        /* Sidebar width (beats Tailwind utility order) */
+        @media (min-width: 1024px) { aside.player-bar-width { width: 400px; flex-shrink: 0; } }
+        @media (min-width: 1280px) { aside.player-bar-width { width: 460px; } }
+        /* Board shrinks to leave room for the wider sidebar */
+        @media (min-width: 1024px) {
+            .board-wrapper { width: min(calc(100vw - 460px), calc(100vh - 180px), 840px); height: min(calc(100vw - 460px), calc(100vh - 180px), 840px); }
+            main .player-bar-width:not(aside) { width: min(calc(100vw - 460px), calc(100vh - 180px), 840px); }
+        }
+        @media (min-width: 1280px) {
+            .board-wrapper { width: min(calc(100vw - 520px), calc(100vh - 180px), 840px); height: min(calc(100vw - 520px), calc(100vh - 180px), 840px); }
+            main .player-bar-width:not(aside) { width: min(calc(100vw - 520px), calc(100vh - 180px), 840px); }
+        }
+
         .chess-grid {
             display: grid;
             grid-template-columns: repeat(8, 1fr);
@@ -477,6 +492,130 @@
             font-weight: 700;
         }
 
+
+        /* Jupiter (UFO + shooter) */
+        .jup-layer { position: absolute; inset: 0; z-index: 52; pointer-events: none; overflow: hidden; }
+        .jup-ufo {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            transition: left 1.3s ease-in-out, top 1.3s ease-in-out, opacity 0.6s ease;
+            filter: drop-shadow(0 0 14px rgba(134, 239, 172, 0.8));
+        }
+        .jup-ufo svg { display: block; width: 100%; height: auto; animation: jupWobble 0.9s infinite ease-in-out; }
+        @keyframes jupWobble { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+        .jup-beam {
+            position: absolute;
+            transform: translateX(-50%);
+            opacity: 0;
+            clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
+            background: linear-gradient(180deg, rgba(187, 247, 208, 0.95) 0%, rgba(134, 239, 172, 0.45) 60%, rgba(134, 239, 172, 0.12) 100%);
+            transition: opacity 0.4s ease;
+        }
+        .jup-beam.on { opacity: 1; }
+        .jup-man {
+            position: absolute;
+            transform: translate(-50%, -100%);
+            opacity: 0;
+            transition: top 0.55s cubic-bezier(0.3, 0.9, 0.4, 1), opacity 0.35s ease;
+        }
+        .jup-man svg { display: block; width: 100%; height: auto; overflow: visible; }
+        .jup-man .arm-up { display: none; }
+        .jup-man.armed .arm-up { display: block; }
+        .jup-man.armed .arm-down { display: none; }
+        .jup-man.recoil svg { animation: jupRecoil 0.18s ease-out; }
+        @keyframes jupRecoil { 0% { transform: translateX(0); } 40% { transform: translateX(-9px); } 100% { transform: translateX(0); } }
+        .jup-bubble {
+            position: absolute;
+            transform: translate(-50%, -100%);
+            padding: 4px 10px;
+            border-radius: 12px;
+            background: #ffffff;
+            color: #0f172a;
+            border: 2px solid #0f172a;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-weight: 800;
+            font-size: clamp(10px, 1.9vw, 15px);
+            white-space: nowrap;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+            animation: jupPop 0.25s ease-out;
+        }
+        .jup-bubble::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: -9px;
+            width: 12px;
+            height: 12px;
+            background: #ffffff;
+            border-right: 2px solid #0f172a;
+            border-bottom: 2px solid #0f172a;
+            transform: translateX(-50%) rotate(45deg);
+        }
+        @keyframes jupPop { 0% { opacity: 0; transform: translate(-50%, -80%) scale(0.5); } 100% { opacity: 1; transform: translate(-50%, -100%) scale(1); } }
+        .jup-dim { position: absolute; inset: 0; background: rgba(2, 6, 23, 0.42); opacity: 0; transition: opacity 0.8s ease; }
+        .jup-tracer {
+            position: absolute;
+            height: 4px;
+            transform-origin: 0 50%;
+            border-radius: 2px;
+            background: linear-gradient(90deg, #fffbeb, #fde047 60%, rgba(253, 224, 71, 0));
+            box-shadow: 0 0 10px 3px rgba(253, 224, 71, 0.85);
+            animation: jupTracer 0.45s ease-out forwards;
+        }
+        @keyframes jupTracer { 0% { opacity: 1; } 100% { opacity: 0; } }
+        .jup-muzzle {
+            position: absolute;
+            width: 44px;
+            height: 44px;
+            transform: translate(-50%, -50%);
+            border-radius: 9999px;
+            background: radial-gradient(circle, #ffffff 0%, #fde047 40%, rgba(249, 115, 22, 0) 72%);
+            animation: bombFlash 0.3s ease-out forwards;
+        }
+
+        /* Bomber */
+        .piece.bomber-piece {
+            filter: drop-shadow(0 0 7px rgba(239, 68, 68, 0.9)) drop-shadow(0 0 12px rgba(250, 204, 21, 0.6));
+            animation: bomberTick 0.9s infinite ease-in-out;
+        }
+        @keyframes bomberTick {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.07); }
+        }
+        .bomb-spark { animation: bombSpark 0.25s infinite alternate; transform-origin: 56px 23px; }
+        @keyframes bombSpark { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0.55; transform: scale(1.35); } }
+        .bomb-flash {
+            position: absolute;
+            width: 38%;
+            aspect-ratio: 1;
+            border-radius: 9999px;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 48;
+            background: radial-gradient(circle, #ffffff 0%, #fde68a 28%, #f97316 62%, rgba(127, 29, 29, 0) 100%);
+            animation: bombFlash 0.8s ease-out forwards;
+        }
+        @keyframes bombFlash {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(0.2); }
+            35% { opacity: 1; }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5); }
+        }
+        .bomb-ring {
+            position: absolute;
+            width: 12%;
+            aspect-ratio: 1;
+            border-radius: 9999px;
+            border: 5px solid rgba(254, 240, 138, 0.95);
+            box-shadow: 0 0 26px 8px rgba(249, 115, 22, 0.8);
+            pointer-events: none;
+            z-index: 47;
+            animation: bombRing 0.8s ease-out forwards;
+        }
+        @keyframes bombRing {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(0.3); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(4.2); }
+        }
+
         /* Tycoon + Nuke */
         .piece.tycoon-piece {
             filter: drop-shadow(0 0 7px rgba(251, 146, 60, 0.9)) drop-shadow(0 0 12px rgba(239, 68, 68, 0.55));
@@ -849,7 +988,7 @@
     </header>
 
     <!-- Main Content Area -->
-    <main class="w-full max-w-[1360px] flex-1 flex flex-col lg:flex-row items-center lg:items-center justify-center gap-4 xl:gap-6 my-1.5">
+    <main class="w-full max-w-[1600px] flex-1 flex flex-col lg:flex-row items-center lg:items-center justify-center gap-4 xl:gap-6 my-1.5">
 
         <!-- Left / Center: Board Column -->
         <div class="w-full lg:w-auto flex flex-col items-center justify-center gap-2">
@@ -914,13 +1053,6 @@
                     </div>
                 </div>
 
-                <!-- Move Everything HUD -->
-                <div id="moveall-hud" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-950/92 border border-sky-400/80 shadow-lg backdrop-blur-sm whitespace-nowrap">
-                    <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
-                    <span class="mono text-[11px] font-bold tracking-wider text-sky-200">MOVE EVERYTHING • ANY PIECE, ANY SQUARE</span>
-                    <button id="btn-moveall-off" type="button" class="ml-1 px-2 py-0.5 rounded-full bg-rose-500/30 hover:bg-rose-500/50 border border-rose-400/60 text-rose-200 mono text-[10px] font-bold transition-colors">✕ Off</button>
-                </div>
-
                 <!-- Ballistics & Cosmic Snap FX Canvas -->
                 <canvas id="sniper-fx-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-40"></canvas>
 
@@ -974,29 +1106,29 @@
         </div>
 
         <!-- Right Side Panel: Settings, Status & Move History -->
-        <aside class="player-bar-width lg:w-[310px] xl:w-[330px] lg:max-h-[calc(100vh-90px)] lg:overflow-y-auto custom-scroll flex flex-col gap-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 shadow-xl">
+        <aside class="player-bar-width lg:w-[400px] xl:w-[460px] lg:shrink-0 lg:max-h-[calc(100vh-90px)] lg:overflow-y-auto custom-scroll flex flex-col gap-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl">
 
             <!-- Game Status Banner -->
             <div id="status-banner" class="rounded-xl p-3 bg-slate-950 border border-slate-800 flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <span id="turn-indicator-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"></span>
-                    <span id="status-text" class="text-xs sm:text-sm font-semibold text-slate-100">White to move</span>
+                    <span id="status-text" class="text-base sm:text-lg font-semibold text-slate-100">White to move</span>
                 </div>
-                <span id="move-counter" class="text-xs mono text-slate-400">Move 1</span>
+                <span id="move-counter" class="text-sm mono text-slate-400">Move 1</span>
             </div>
 
             <!-- Match Configuration Card -->
             <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3.5 space-y-3">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Game Setup</span>
-                    <span class="text-[11px] text-slate-500">Applies on New Game</span>
+                    <span class="text-sm font-semibold uppercase tracking-wider text-slate-400">Game Setup</span>
+                    <span class="text-xs text-slate-500">Applies on New Game</span>
                 </div>
 
                 <!-- Mode Selector -->
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block text-[11px] text-slate-400 mb-1">Mode</label>
-                        <select id="select-mode" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-[#81b64c]">
+                        <label class="block text-xs text-slate-400 mb-1">Mode</label>
+                        <select id="select-mode" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-[#81b64c]">
                             <option value="ai" selected>Player vs AI</option>
                             <option value="pvp">2 Players (Local)</option>
                             <option value="online">Online (PeerJS)</option>
@@ -1004,8 +1136,8 @@
                         </select>
                     </div>
                     <div id="ai-difficulty-group">
-                        <label class="block text-[11px] text-slate-400 mb-1">AI Difficulty</label>
-                        <select id="select-difficulty" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-[#81b64c]">
+                        <label class="block text-xs text-slate-400 mb-1">AI Difficulty</label>
+                        <select id="select-difficulty" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-[#81b64c]">
                             <option value="1">Easy (Depth 1)</option>
                             <option value="2" selected>Medium (Depth 2)</option>
                             <option value="3">Hard (Depth 3)</option>
@@ -1015,30 +1147,34 @@
 
                 <!-- Online (PeerJS) Panel -->
                 <div id="online-panel" class="hidden rounded-xl border border-slate-700 bg-slate-900/70 p-2.5 space-y-2">
-                    <div class="text-[11px] text-slate-400">🌐 Online game (peer-to-peer) — host plays White, guest plays Black. The host's clock setting applies to both players.</div>
+                    <div class="text-xs text-slate-400">🌐 Online game (peer-to-peer) — host plays White, guest plays Black. The host's clock setting applies to both players.</div>
                     <div class="grid grid-cols-2 gap-1.5">
-                        <button id="btn-online-create" type="button" class="btn-game px-2 py-1.5 rounded-lg btn-chess-green text-xs font-bold">Create room</button>
-                        <button id="btn-online-leave" type="button" class="btn-game px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold">Leave</button>
+                        <button id="btn-online-create" type="button" class="btn-game px-2 py-2 rounded-lg btn-chess-green text-sm font-bold">Create room</button>
+                        <button id="btn-online-leave" type="button" class="btn-game px-2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-sm font-semibold">Leave</button>
                     </div>
                     <div class="flex gap-1.5">
-                        <input id="input-online-code" type="text" maxlength="5" autocomplete="off" placeholder="ROOM CODE" class="min-w-0 flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 mono uppercase focus:outline-none focus:border-[#81b64c]">
-                        <button id="btn-online-join" type="button" class="btn-game px-3 py-1.5 rounded-lg btn-chess-green text-xs font-bold">Join</button>
+                        <input id="input-online-code" type="text" maxlength="5" autocomplete="off" placeholder="ROOM CODE" class="min-w-0 flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-sm text-slate-200 mono uppercase focus:outline-none focus:border-[#81b64c]">
+                        <button id="btn-online-join" type="button" class="btn-game px-3 py-2 rounded-lg btn-chess-green text-sm font-bold">Join</button>
                     </div>
-                    <div id="online-status" class="text-[11px] text-slate-300 mono break-words">Not connected</div>
+                    <div id="online-code-row" class="hidden flex items-center gap-1.5">
+                        <div id="online-code-value" class="min-w-0 flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 mono text-lg font-bold tracking-widest text-emerald-300 text-center" style="user-select:text;-webkit-user-select:text;cursor:text"></div>
+                        <button id="btn-online-copy" type="button" class="btn-game px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-sm font-semibold whitespace-nowrap" title="Copy the room code">📋 Copy</button>
+                    </div>
+                    <div id="online-status" class="text-xs text-slate-300 mono break-words" style="user-select:text;-webkit-user-select:text">Not connected</div>
                 </div>
 
                 <!-- Side & Clock Selector -->
                 <div class="grid grid-cols-2 gap-2">
                     <div id="player-side-group">
-                        <label class="block text-[11px] text-slate-400 mb-1">Play As</label>
-                        <select id="select-side" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-[#81b64c]">
+                        <label class="block text-xs text-slate-400 mb-1">Play As</label>
+                        <select id="select-side" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-[#81b64c]">
                             <option value="w" selected>White</option>
                             <option value="b">Black</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-[11px] text-slate-400 mb-1">Chess Clock</label>
-                        <select id="select-clock" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-[#81b64c]">
+                        <label class="block text-xs text-slate-400 mb-1">Chess Clock</label>
+                        <select id="select-clock" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-[#81b64c]">
                             <option value="0">Unlimited</option>
                             <option value="60">1 Min (Bullet)</option>
                             <option value="180">3 Min (Blitz)</option>
@@ -1053,15 +1189,15 @@
                 <!-- Sandbox Tools Panel (Shown only in Free Move / Sandbox mode) -->
                 <div id="sandbox-tools" class="hidden pt-2.5 border-t border-slate-800/80 space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-semibold text-purple-300 flex items-center gap-1.5">
+                        <span class="text-xs font-semibold text-purple-300 flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-purple-400 animate-pulse"></span>
                             Sandbox Palette
                         </span>
                         <div class="flex items-center gap-1.5">
-                            <button id="btn-sandbox-clear" class="px-2 py-1 rounded-md bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-[11px] font-medium transition-colors" title="Clear all pieces">
+                            <button id="btn-sandbox-clear" class="px-2 py-1 rounded-md bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-xs font-medium transition-colors" title="Clear all pieces">
                                 Clear Board
                             </button>
-                            <button id="btn-sandbox-reset" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-medium transition-colors" title="Reset to standard starting position">
+                            <button id="btn-sandbox-reset" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition-colors" title="Reset to standard starting position">
                                 Reset
                             </button>
                         </div>
@@ -1074,22 +1210,22 @@
                     <div class="space-y-1.5 pt-1">
                         <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Quick Castle</span>
                         <div class="grid grid-cols-2 gap-1.5">
-                            <button id="btn-castle-wK" type="button" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-emerald-500/20 border border-slate-700 hover:border-emerald-500/50 text-slate-200 hover:text-emerald-300 text-[11px] font-medium transition-colors mono">
+                            <button id="btn-castle-wK" type="button" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-emerald-500/20 border border-slate-700 hover:border-emerald-500/50 text-slate-200 hover:text-emerald-300 text-xs font-medium transition-colors mono">
                                 ♔ White O-O
                             </button>
-                            <button id="btn-castle-wQ" type="button" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-emerald-500/20 border border-slate-700 hover:border-emerald-500/50 text-slate-200 hover:text-emerald-300 text-[11px] font-medium transition-colors mono">
+                            <button id="btn-castle-wQ" type="button" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-emerald-500/20 border border-slate-700 hover:border-emerald-500/50 text-slate-200 hover:text-emerald-300 text-xs font-medium transition-colors mono">
                                 ♔ White O-O-O
                             </button>
-                            <button id="btn-castle-bK" type="button" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-emerald-500/20 border border-slate-700 hover:border-emerald-500/50 text-slate-200 hover:text-emerald-300 text-[11px] font-medium transition-colors mono">
+                            <button id="btn-castle-bK" type="button" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-emerald-500/20 border border-slate-700 hover:border-emerald-500/50 text-slate-200 hover:text-emerald-300 text-xs font-medium transition-colors mono">
                                 ♚ Black O-O
                             </button>
-                            <button id="btn-castle-bQ" type="button" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-emerald-500/20 border border-slate-700 hover:border-emerald-500/50 text-slate-200 hover:text-emerald-300 text-[11px] font-medium transition-colors mono">
+                            <button id="btn-castle-bQ" type="button" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-emerald-500/20 border border-slate-700 hover:border-emerald-500/50 text-slate-200 hover:text-emerald-300 text-xs font-medium transition-colors mono">
                                 ♚ Black O-O-O
                             </button>
                         </div>
                     </div>
 
-                    <p id="sandbox-hint" class="text-[11px] text-slate-400 leading-tight">
+                    <p id="sandbox-hint" class="text-xs text-slate-400 leading-tight">
                         Click any piece to move it, click an Infinity Gauntlet 🧤 to Snap the entire enemy team away, or use the palette to spawn/erase pieces.
                     </p>
                 </div>
@@ -1098,12 +1234,12 @@
             <!-- Move History (SAN) -->
             <div class="flex-1 flex flex-col min-h-[180px] max-h-[320px] bg-slate-950/60 border border-slate-800/80 rounded-xl overflow-hidden">
                 <div class="px-3.5 py-2 border-b border-slate-800/80 flex items-center justify-between bg-slate-900/50">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Move History</span>
-                    <button id="btn-copy-pgn" class="text-[11px] text-emerald-400 hover:text-emerald-300 font-medium transition-colors" title="Copy Move List">
+                    <span class="text-sm font-semibold uppercase tracking-wider text-slate-400">Move History</span>
+                    <button id="btn-copy-pgn" class="text-xs text-emerald-400 hover:text-emerald-300 font-medium transition-colors" title="Copy Move List">
                         Copy PGN
                     </button>
                 </div>
-                <div id="move-history-list" class="flex-1 overflow-y-auto custom-scroll p-2 space-y-0.5 text-xs mono">
+                <div id="move-history-list" class="flex-1 overflow-y-auto custom-scroll p-2 space-y-0.5 text-sm mono">
                     <div class="text-slate-500 text-center py-8 italic font-sans">No moves yet. Make your first move!</div>
                 </div>
             </div>
@@ -1112,21 +1248,21 @@
             <div id="chat-panel" class="hidden">
                 <div class="flex flex-col min-h-[170px] max-h-[260px] bg-slate-950/60 border border-slate-800/80 rounded-xl overflow-hidden">
                     <div class="px-3.5 py-2 border-b border-slate-800/80 flex items-center justify-between bg-slate-900/50">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">💬 Chat</span>
-                        <span id="chat-state" class="text-[11px] text-slate-500">Not connected</span>
+                        <span class="text-sm font-semibold uppercase tracking-wider text-slate-400">💬 Chat</span>
+                        <span id="chat-state" class="text-xs text-slate-500">Not connected</span>
                     </div>
-                    <div id="chat-messages" class="chat-selectable flex-1 overflow-y-auto custom-scroll p-2 space-y-1 text-xs min-h-[90px]">
+                    <div id="chat-messages" class="chat-selectable flex-1 overflow-y-auto custom-scroll p-2 space-y-1 text-sm min-h-[90px]">
                         <div class="text-slate-500 text-center py-4 italic">Messages with your opponent appear here.</div>
                     </div>
                     <div class="flex gap-1.5 p-2 border-t border-slate-800/80 bg-slate-900/40">
-                        <input id="chat-input" type="text" maxlength="200" autocomplete="off" placeholder="Message your opponent…" class="min-w-0 flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-[#81b64c]">
-                        <button id="btn-chat-send" type="button" class="btn-game px-3 py-1.5 rounded-lg btn-chess-green text-xs font-bold">Send</button>
+                        <input id="chat-input" type="text" maxlength="200" autocomplete="off" placeholder="Message your opponent…" class="min-w-0 flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-[#81b64c]">
+                        <button id="btn-chat-send" type="button" class="btn-game px-3 py-2 rounded-lg btn-chess-green text-sm font-bold">Send</button>
                     </div>
                 </div>
             </div>
 
             <!-- Quick Toast Notification -->
-            <div id="toast-msg" class="hidden text-center text-xs py-1.5 px-3 rounded-lg bg-slate-800 text-amber-300 border border-slate-700">
+            <div id="toast-msg" class="hidden text-center text-sm py-2 px-3 rounded-lg bg-slate-800 text-amber-300 border border-slate-700">
                 PGN copied to clipboard!
             </div>
         </aside>
@@ -1264,6 +1400,15 @@
                     <span>💼</span><span>Black</span>
                 </button>
             </div>
+            <div class="text-[11px] text-slate-400 mt-3 mb-1">The Bomber <span class="mono text-slate-500">(moves like a queen • click twice or kill it: BOOM)</span></div>
+            <div class="grid grid-cols-2 gap-1.5">
+                <button id="btn-bomber-w" type="button" class="btn-game px-2 py-2 rounded-xl bg-slate-950 hover:bg-red-950/90 border border-red-400/65 text-red-200 font-semibold text-xs flex items-center justify-center gap-1">
+                    <span>💣</span><span>White</span>
+                </button>
+                <button id="btn-bomber-b" type="button" class="btn-game px-2 py-2 rounded-xl bg-slate-950 hover:bg-red-950/90 border border-red-400/65 text-red-200 font-semibold text-xs flex items-center justify-center gap-1">
+                    <span>💣</span><span>Black</span>
+                </button>
+            </div>
             <div class="text-[11px] text-slate-400 mt-3 mb-1">Move Everything <span class="mono text-slate-500">[M] • any piece, any square</span></div>
             <button id="btn-move-everything" type="button" class="w-full btn-game px-2 py-2 rounded-xl bg-slate-950 hover:bg-sky-950/90 border border-sky-400/65 text-sky-200 font-semibold text-xs flex items-center justify-center gap-1.5">
                 <span>✋</span><span id="btn-move-everything-label">Move Everything: OFF</span>
@@ -1274,6 +1419,9 @@
             </button>
             <button id="btn-i-hate-chess" type="button" class="mt-1.5 w-full btn-game px-2 py-2 rounded-xl bg-gradient-to-r from-slate-700 to-rose-800 hover:from-slate-600 hover:to-rose-700 border border-rose-300/70 text-white font-extrabold text-xs flex items-center justify-center gap-1.5" title="Ask your opponent if they hate chess">
                 <span>😤</span><span>I Hate Chess</span>
+            </button>
+            <button id="btn-jupiter" type="button" class="mt-1.5 w-full btn-game px-2 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-sky-700 hover:from-emerald-500 hover:to-sky-600 border border-emerald-200/80 text-white font-extrabold text-xs flex items-center justify-center gap-1.5" title="A UFO lands and shoots the enemy king">
+                <span>🛸</span><span>Jupiter</span>
             </button>
             <button id="btn-unequip-gauntlet" type="button" class="hidden mt-1.5 w-full btn-game px-2.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 border border-rose-300 text-white font-bold text-xs items-center justify-center gap-1" title="Unequip [ESC]">
                 <span>✕</span>
@@ -1308,16 +1456,50 @@
             k: 20000,
             g: 1500,
             j: 1500,
-            t: 1500
+            t: 1500,
+            x: 900
         };
 
         const PIECE_SYMBOLS = {
-            w: { k: '♔', q: '♕', r: '♖', b: '♗', n: '♘', p: '♙', g: '🧤', j: '🕶️', t: '💼' },
-            b: { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟', g: '🧤', j: '🕶️', t: '💼' }
+            w: { k: '♔', q: '♕', r: '♖', b: '♗', n: '♘', p: '♙', g: '🧤', j: '🕶️', t: '💼', x: '💣' },
+            b: { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟', g: '🧤', j: '🕶️', t: '💼', x: '💣' }
         };
 
         // Classic Staunton / Cburnett-style vector chess pieces
         function getPieceSVG(color, type) {
+            if (type === 'x') {
+                const coat = color === 'w' ? '#334155' : '#111827';
+                const trim = color === 'w' ? '#f8fafc' : '#f97316';
+                const hair = color === 'w' ? '#e5e7eb' : '#7c3aed';
+                return `<svg viewBox="0 0 64 64" aria-hidden="true">
+                    <ellipse cx="32" cy="60" rx="20" ry="3.5" fill="rgba(0,0,0,0.35)"/>
+                    <path d="M9 60 C9 46 19 40 32 40 C45 40 55 46 55 60 Z" fill="${coat}" stroke="${trim}" stroke-width="2.5" stroke-linejoin="round"/>
+                    <rect x="27" y="35" width="10" height="8" fill="#f1c9a5" stroke="#7c2d12" stroke-width="1.3"/>
+                    <path d="M13 22 L7 12 L17 15 L16 3 L25 11 L32 0 L39 11 L48 3 L47 15 L57 12 L51 22 Z" fill="${hair}" stroke="#1f2937" stroke-width="1.6" stroke-linejoin="round"/>
+                    <ellipse cx="32" cy="26" rx="14" ry="14.5" fill="#f8d4b4" stroke="#7c2d12" stroke-width="2"/>
+                    <path d="M14 21 C20 16 44 16 50 21" fill="none" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="24" cy="24" r="6.4" fill="#e0f2fe" stroke="#1f2937" stroke-width="2.2"/>
+                    <circle cx="40" cy="24" r="6.4" fill="#e0f2fe" stroke="#1f2937" stroke-width="2.2"/>
+                    <circle cx="25.5" cy="24.5" r="2.6" fill="#111827"/>
+                    <circle cx="38.5" cy="23.5" r="2.6" fill="#111827"/>
+                    <circle cx="26.2" cy="23.7" r="0.9" fill="#fff"/>
+                    <circle cx="39.2" cy="22.7" r="0.9" fill="#fff"/>
+                    <path d="M17 17.5 L28 20.5 M47 17.5 L36 20.5" stroke="#1f2937" stroke-width="2.6" stroke-linecap="round"/>
+                    <path d="M18 32 Q32 46 46 32 Q32 37 18 32 Z" fill="#7f1d1d" stroke="#1f2937" stroke-width="1.6" stroke-linejoin="round"/>
+                    <path d="M22 33.2 L24 36 L26 34.2 L28 37 L30 34.8 L32 37.4 L34 34.8 L36 37 L38 34.2 L40 36 L42 33.2" fill="#fff" stroke="none"/>
+                    <g transform="rotate(-18 50 46)">
+                        <rect x="43" y="36" width="5" height="19" rx="1.5" fill="#dc2626" stroke="#7f1d1d" stroke-width="1"/>
+                        <rect x="48" y="36" width="5" height="19" rx="1.5" fill="#ef4444" stroke="#7f1d1d" stroke-width="1"/>
+                        <rect x="53" y="36" width="5" height="19" rx="1.5" fill="#dc2626" stroke="#7f1d1d" stroke-width="1"/>
+                        <rect x="42" y="42" width="17" height="3.4" fill="#111827"/>
+                        <path d="M50.5 36 C50.5 30 56 31 56 25" fill="none" stroke="#a16207" stroke-width="2" stroke-linecap="round"/>
+                    </g>
+                    <g class="bomb-spark">
+                        <circle cx="56" cy="23" r="3" fill="#facc15"/>
+                        <path d="M56 17.5 L57 20.5 L60 21.5 L57 23.5 L56 27 L55 23.5 L52 21.5 L55 20.5 Z" fill="#fb923c"/>
+                    </g>
+                </svg>`;
+            }
             if (type === 't') {
                 const base = color === 'w' ? '#f8fafc' : '#1e293b';
                 const rim = color === 'w' ? '#64748b' : '#e2e8f0';
@@ -1483,6 +1665,14 @@
                         gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
                         osc.start(now);
                         osc.stop(now + 1.22);
+                    } else if (type === 'boom') {
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(260, now);
+                        osc.frequency.exponentialRampToValueAtTime(40, now + 0.6);
+                        gain.gain.setValueAtTime(0.34, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+                        osc.start(now);
+                        osc.stop(now + 0.66);
                     } else if (type === 'gameover') {
                         osc.type = 'triangle';
                         osc.frequency.setValueAtTime(440, now);
@@ -1601,7 +1791,7 @@
                     while (this.inBounds(nr, nc)) {
                         const p = b[nr][nc];
                         if (p) {
-                            if (p.color === attackerColor && (p.type === 'r' || p.type === 'q' || p.type === 'g' || p.type === 'j' || p.type === 't')) return true;
+                            if (p.color === attackerColor && (p.type === 'r' || p.type === 'q' || p.type === 'g' || p.type === 'j' || p.type === 't' || p.type === 'x')) return true;
                             break;
                         }
                         nr += dr;
@@ -1616,7 +1806,7 @@
                     while (this.inBounds(nr, nc)) {
                         const p = b[nr][nc];
                         if (p) {
-                            if (p.color === attackerColor && (p.type === 'b' || p.type === 'q' || p.type === 'g' || p.type === 'j' || p.type === 't')) return true;
+                            if (p.color === attackerColor && (p.type === 'b' || p.type === 'q' || p.type === 'g' || p.type === 'j' || p.type === 't' || p.type === 'x')) return true;
                             break;
                         }
                         nr += dr;
@@ -1766,10 +1956,10 @@
                     }
                 } else {
                     const dirs = [];
-                    if (piece.type === 'r' || piece.type === 'q' || piece.type === 'g' || piece.type === 'j' || piece.type === 't') {
+                    if (piece.type === 'r' || piece.type === 'q' || piece.type === 'g' || piece.type === 'j' || piece.type === 't' || piece.type === 'x') {
                         dirs.push([-1, 0], [1, 0], [0, -1], [0, 1]);
                     }
-                    if (piece.type === 'b' || piece.type === 'q' || piece.type === 'g' || piece.type === 'j' || piece.type === 't') {
+                    if (piece.type === 'b' || piece.type === 'q' || piece.type === 'g' || piece.type === 'j' || piece.type === 't' || piece.type === 'x') {
                         dirs.push([-1, -1], [-1, 1], [1, -1], [1, 1]);
                     }
 
@@ -2055,19 +2245,19 @@
                 for (const sq of candidates) {
                     const existing = this.board[sq.r][sq.c];
                     if (!existing || existing.type !== 'k') {
-                        this.board[sq.r][sq.c] = { color, type: 'g' };
+                        this.board[sq.r][sq.c] = { color, type: pieceType };
                         return sq;
                     }
                 }
                 for (let r = 0; r < 8; r++) {
                     for (let c = 0; c < 8; c++) {
                         if (!this.board[r][c]) {
-                            this.board[r][c] = { color, type: 'g' };
+                            this.board[r][c] = { color, type: pieceType };
                             return { r, c };
                         }
                     }
                 }
-                this.board[0][0] = { color, type: 'g' };
+                this.board[0][0] = { color, type: pieceType };
                 return { r: 0, c: 0 };
             }
 
@@ -2088,6 +2278,42 @@
                 }
                 this.lastMove = { from: square, to: square };
                 return erased;
+            }
+
+            // Bomber: everything in the 3x3 area around the blast square dies (friend and foe, kings included).
+            // Other Bombers caught in the blast chain-react.
+            bombBlast(r, c, bomberColor) {
+                const centers = [];
+                const victims = [];
+                const queue = [{ r, c, color: bomberColor }];
+                const seen = new Set();
+                while (queue.length) {
+                    const q = queue.shift();
+                    const key = q.r * 8 + q.c;
+                    if (seen.has(key)) continue;
+                    seen.add(key);
+                    centers.push({ r: q.r, c: q.c });
+                    for (let dr = -1; dr <= 1; dr++) {
+                        for (let dc = -1; dc <= 1; dc++) {
+                            const nr = q.r + dr;
+                            const nc = q.c + dc;
+                            if (!this.inBounds(nr, nc)) continue;
+                            const p = this.board[nr][nc];
+                            if (!p) continue;
+                            victims.push({ r: nr, c: nc, piece: { ...p } });
+                            if (p.type !== 'g') {
+                                const taker = p.color === q.color ? (q.color === 'w' ? 'b' : 'w') : q.color;
+                                this.captured[taker].push({ color: p.color, type: p.type });
+                            }
+                            this.board[nr][nc] = null;
+                            if (p.type === 'x' && !(nr === q.r && nc === q.c)) {
+                                queue.push({ r: nr, c: nc, color: p.color });
+                            }
+                        }
+                    }
+                }
+                this.lastMove = { from: { r, c }, to: { r, c } };
+                return { centers, victims };
             }
 
             snapEnemyArmy(snapperColor, snapperSquare) {
@@ -2298,6 +2524,7 @@
         function spawnInfo(type) {
             if (type === 'j') return { emoji: '🕶️', name: 'Gojo', power: 'use Hollow Purple' };
             if (type === 't') return { emoji: '💼', name: 'Tycoon', power: 'NUKE the enemy' };
+            if (type === 'x') return { emoji: '💣', name: 'Bomber', power: 'detonate (3x3 blast)' };
             return { emoji: '🧤', name: 'Gauntlet', power: 'Snap' };
         }
 
@@ -2314,6 +2541,7 @@
         let hollowPurpleBusy = false;
         let nukeBusy = false;
         let nukeToken = 0;
+        let pendingBombFx = null;
 
         // DOM Elements
         const chessboardEl = document.getElementById('chessboard');
@@ -2667,6 +2895,7 @@
             engine.setPieceAt(r, c, null);
             const takerColor = piece.color === 'w' ? 'b' : 'w';
             engine.captured[takerColor].push({ color: piece.color, type: piece.type });
+            if (piece.type === 'x') detonateBomb(r, c, piece.color);
 
             spawnSniperBurst(r, c, piece.type === 'k' ? '#ef4444' : '#f97316', piece.type === 'k' ? 44 : 26);
             showFloatingCallout(r, c, piece.type === 'k' ? 'KING ELIMINATED!' : 'HEADSHOT!');
@@ -2796,6 +3025,79 @@
             }
         }
 
+        // ===== Bomber =====
+        function playBombFx(centers, victims) {
+            sfx.play('boom');
+            for (const ctr of centers) {
+                const pt = getSquareCenterPx(ctr.r, ctr.c);
+                const flash = document.createElement('div');
+                flash.className = 'bomb-flash';
+                flash.style.left = `${pt.x}px`;
+                flash.style.top = `${pt.y}px`;
+                boardWrapperEl.appendChild(flash);
+                setTimeout(() => flash.remove(), 850);
+                const ring = document.createElement('div');
+                ring.className = 'bomb-ring';
+                ring.style.left = `${pt.x}px`;
+                ring.style.top = `${pt.y}px`;
+                boardWrapperEl.appendChild(ring);
+                setTimeout(() => ring.remove(), 850);
+            }
+            const rect = boardWrapperEl.getBoundingClientRect();
+            const first = centers[0] ? getSquareCenterPx(centers[0].r, centers[0].c) : { x: rect.width / 2, y: rect.height / 2 };
+            const callout = document.createElement('div');
+            callout.className = 'snap-callout';
+            callout.textContent = victims.length > 0 ? `💣 BOOM! (${victims.length} GONE)` : '💣 BOOM!';
+            callout.style.left = `${Math.min(rect.width * 0.8, Math.max(rect.width * 0.2, first.x))}px`;
+            callout.style.top = `${Math.max(24, first.y - rect.width / 8)}px`;
+            boardWrapperEl.appendChild(callout);
+            setTimeout(() => callout.remove(), 1850);
+            spawnNukeDebris(victims);
+            startFxLoop();
+            boardWrapperEl.classList.remove('nuke-shake');
+            void boardWrapperEl.offsetWidth;
+            boardWrapperEl.classList.add('nuke-shake');
+            setTimeout(() => boardWrapperEl.classList.remove('nuke-shake'), 750);
+        }
+
+        // Blast the 3x3 area around (r, c). Used when a Bomber is double-clicked or killed.
+        function detonateBomb(r, c, bomberColor) {
+            const res = engine.bombBlast(r, c, bomberColor);
+            playBombFx(res.centers, res.victims);
+            const prev = pendingBombFx || { centers: [], victims: [] };
+            pendingBombFx = {
+                centers: prev.centers.concat(res.centers),
+                victims: prev.victims.concat(res.victims.map(v => ({ r: v.r, c: v.c })))
+            };
+            return res;
+        }
+
+        // Bomb every Bomber in a list of just-removed pieces (nuke / snap victims).
+        function chainDetonateFrom(goneList) {
+            let blew = false;
+            for (const g of goneList || []) {
+                if (g.piece && g.piece.type === 'x') {
+                    detonateBomb(g.r, g.c, g.piece.color);
+                    blew = true;
+                }
+            }
+            return blew;
+        }
+
+        function triggerBomberDetonate(r, c) {
+            const bomber = engine.board[r][c];
+            if (!bomber || bomber.type !== 'x') return;
+            selectedSquare = null;
+            legalMovesForSelected = [];
+            detonateBomb(r, c, bomber.color);
+            const status = engine.getGameStatus();
+            if (status.state === 'gameover') {
+                updateUI(1600);
+            } else {
+                updateUI();
+            }
+        }
+
         // Launch -> flight -> impact. onImpact(pt, enemySquares) runs at the moment of the explosion.
         function runNukeSequence(r, c, color, onImpact) {
             const rect = boardWrapperEl.getBoundingClientRect();
@@ -2853,6 +3155,7 @@
                 spawnNukeDebris(gone);
                 startFxLoop();
                 pendingNetFx = { kind: 'nuke', r, c, color: tycoon.color };
+                chainDetonateFrom(gone);
 
                 const status = engine.getGameStatus();
                 // Hold the game-over screen back so the explosion can be seen
@@ -2897,6 +3200,7 @@
             spawnSnapDisintegration(snapped);
             startFxLoop();
             pendingNetFx = { kind: 'snap' };
+            chainDetonateFrom(snapped);
 
             const status = engine.getGameStatus();
             if (status.state === 'gameover') {
@@ -3011,6 +3315,7 @@
                         return;
                     }
                     pendingNetFx = { kind: 'hollow', r, c, color };
+                    chainDetonateFrom(erased);
 
                     const status = engine.getGameStatus();
                     if (status.state === 'gameover') {
@@ -3356,6 +3661,187 @@
             });
         }
 
+        // ===== Jupiter: a UFO drops off a gunman who shoots the enemy king =====
+        const JUP_UFO_SVG = `<svg viewBox="0 0 120 56" aria-hidden="true">
+            <ellipse cx="60" cy="22" rx="24" ry="20" fill="#bae6fd" fill-opacity="0.85" stroke="#0369a1" stroke-width="2.5"/>
+            <ellipse cx="52" cy="14" rx="7" ry="4" fill="#ffffff" fill-opacity="0.6"/>
+            <ellipse cx="60" cy="34" rx="56" ry="14" fill="#94a3b8" stroke="#334155" stroke-width="3"/>
+            <ellipse cx="60" cy="31" rx="46" ry="8" fill="#cbd5e1"/>
+            <circle cx="22" cy="38" r="4" fill="#facc15"/><circle cx="42" cy="43" r="4" fill="#4ade80"/>
+            <circle cx="60" cy="45" r="4" fill="#facc15"/><circle cx="78" cy="43" r="4" fill="#4ade80"/>
+            <circle cx="98" cy="38" r="4" fill="#facc15"/>
+        </svg>`;
+        const JUP_MAN_SVG = `<svg viewBox="0 0 48 64" aria-hidden="true">
+            <rect x="15" y="44" width="7" height="17" rx="2" fill="#1e293b"/><rect x="26" y="44" width="7" height="17" rx="2" fill="#1e293b"/>
+            <rect x="13" y="59" width="10" height="4" rx="1.5" fill="#0f172a"/><rect x="25" y="59" width="10" height="4" rx="1.5" fill="#0f172a"/>
+            <path d="M12 46 L13 26 C13 22 17 20 24 20 C31 20 35 22 35 26 L36 46 Z" fill="#334155" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M21 20 L24 34 L27 20 Z" fill="#f8fafc"/>
+            <rect x="21" y="14" width="6" height="7" fill="#e8b890"/>
+            <ellipse cx="24" cy="10" rx="9" ry="9.5" fill="#f1c9a5" stroke="#7c2d12" stroke-width="1.6"/>
+            <path d="M14 8 C14 0 34 0 34 8 L34 6 C30 2 18 2 14 6 Z" fill="#7f1d1d" stroke="#450a0a" stroke-width="1.2"/>
+            <path d="M33 5 L43 7 L33 9 Z" fill="#7f1d1d" stroke="#450a0a" stroke-width="1"/>
+            <rect x="15" y="8" width="18" height="5" rx="1.5" fill="#0f172a"/>
+            <path d="M20 17.5 Q24 20 28 17.5" fill="none" stroke="#7c2d12" stroke-width="1.6" stroke-linecap="round"/>
+            <g class="arm-down">
+                <rect x="6" y="24" width="7" height="20" rx="3" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
+                <rect x="35" y="24" width="7" height="20" rx="3" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
+            </g>
+            <g class="arm-up">
+                <rect x="6" y="24" width="7" height="20" rx="3" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
+                <rect x="34" y="24" width="14" height="6" rx="3" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
+                <rect x="44" y="21" width="3" height="6" rx="1" fill="#f1c9a5"/>
+                <rect x="41" y="18" width="12" height="4.5" rx="1" fill="#111827" stroke="#000" stroke-width="1"/>
+                <rect x="41" y="20" width="4" height="8" rx="1" fill="#111827"/>
+            </g>
+        </svg>`;
+
+        // Plays the whole scene. onHit() runs at the moment the shot lands, done() when everything has left.
+        // The scene is staged in the middle of the board (big and readable) and the shot crosses the board to the king.
+        function playJupiterSequence(kr, kc, shooterColor, cb) {
+            const token = nukeToken;
+            const rect = boardWrapperEl.getBoundingClientRect();
+            const sq = rect.width / 8;
+            const kp = getSquareCenterPx(kr, kc);
+            // Staged next to the king (on the side with room, a few rows toward the middle of the board)
+            const side = kp.x > rect.width / 2 ? -1 : 1;
+            const cx = Math.min(rect.width - sq * 1.1, Math.max(sq * 1.1, kp.x + side * sq * 2.4));
+            const ufoW = sq * 3.1;
+            const ufoH = ufoW * 56 / 120;
+            const manW = sq * 1.45;
+            const manH = manW * 64 / 48;
+            const towardMiddle = kp.y < rect.height / 2 ? 1 : -1;
+            const feetY = Math.min(rect.height - sq * 0.15, Math.max(manH + ufoH + sq * 0.9, kp.y + towardMiddle * sq * 3.0 + sq * 0.4));
+            const ufoY = feetY - manH - ufoH * 0.5 - sq * 0.25;
+            const flip = kp.x < cx;
+            const dir = flip ? -1 : 1;
+
+            const layer = document.createElement('div');
+            layer.className = 'jup-layer';
+            boardWrapperEl.appendChild(layer);
+            const alive = () => {
+                if (token !== nukeToken) { layer.remove(); return false; }
+                return true;
+            };
+            const at = (ms, fn) => setTimeout(() => { if (alive()) fn(); }, ms);
+
+            const ufo = document.createElement('div');
+            ufo.className = 'jup-ufo';
+            ufo.style.width = `${ufoW}px`;
+            ufo.style.left = `${cx - sq * 4}px`;
+            ufo.style.top = `${-ufoH}px`;
+            ufo.innerHTML = JUP_UFO_SVG;
+            layer.appendChild(ufo);
+
+            const beamTop = ufoY + ufoH * 0.4;
+            const beam = document.createElement('div');
+            beam.className = 'jup-beam';
+            beam.style.left = `${cx}px`;
+            beam.style.top = `${beamTop}px`;
+            beam.style.width = `${sq * 2.2}px`;
+            beam.style.height = `${Math.max(10, feetY - beamTop + sq * 0.1)}px`;
+            layer.appendChild(beam);
+
+            const man = document.createElement('div');
+            man.className = 'jup-man';
+            man.style.left = `${cx}px`;
+            man.style.width = `${manW}px`;
+            man.style.top = `${ufoY + manH * 0.3}px`;
+            man.innerHTML = JUP_MAN_SVG;
+            if (flip) man.querySelector('svg').style.transform = 'scaleX(-1)';
+            layer.appendChild(man);
+
+            sfx.play('launch');
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                ufo.style.left = `${cx}px`;
+                ufo.style.top = `${ufoY}px`;
+            }));
+
+            at(1400, () => { beam.classList.add('on'); sfx.play('snap'); });
+            at(1800, () => { man.style.opacity = '1'; man.style.top = `${feetY}px`; });
+            at(2600, () => {
+                const b = document.createElement('div');
+                b.className = 'jup-bubble';
+                b.textContent = 'The Keys wanted it';
+                b.style.left = `${cx}px`;
+                b.style.top = `${feetY - manH - 4}px`;
+                layer.appendChild(b);
+                setTimeout(() => b.remove(), 1800);
+            });
+            at(3700, () => { beam.classList.remove('on'); man.classList.add('armed'); });
+            at(4300, () => {
+                // gun tip in the figure's drawing: about (53, 22) of a 48x64 box centred on x=24
+                const gx = cx + dir * ((53 - 24) / 48) * manW;
+                const gy = feetY - manH + (22.5 / 64) * manH;
+                const flash = document.createElement('div');
+                flash.className = 'jup-muzzle';
+                flash.style.left = `${gx}px`;
+                flash.style.top = `${gy}px`;
+                layer.appendChild(flash);
+                setTimeout(() => flash.remove(), 320);
+                man.classList.remove('recoil');
+                void man.offsetWidth;
+                man.classList.add('recoil');
+                const tr = document.createElement('div');
+                tr.className = 'jup-tracer';
+                const dx = kp.x - gx, dy = kp.y - gy;
+                tr.style.left = `${gx}px`;
+                tr.style.top = `${gy}px`;
+                tr.style.width = `${Math.hypot(dx, dy)}px`;
+                tr.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
+                layer.appendChild(tr);
+                setTimeout(() => tr.remove(), 450);
+                sfx.play('sniper');
+                setTimeout(() => { if (alive() && cb.onHit) cb.onHit(); }, 140);
+            });
+            at(5600, () => {
+                man.style.transition = 'opacity 0.5s ease';
+                man.style.opacity = '0';
+                ufo.style.top = `${-ufoH}px`;
+                ufo.style.left = `${cx + sq * 4}px`;
+            });
+            at(7000, () => {
+                layer.remove();
+                if (cb.done) cb.done();
+            });
+        }
+
+        function triggerJupiter() {
+            if (nukeBusy || rookAnimBusy || pendingPromotionMoves) return;
+            const shooter = (gameMode === 'ai' || gameMode === 'online') ? playerSide : engine.turn;
+            const victim = shooter === 'w' ? 'b' : 'w';
+            const king = engine.findKing(victim);
+            if (!king) {
+                showToast('🛸 Jupiter found no enemy king to shoot', 2200);
+                return;
+            }
+            clearTimeout(aiTimeoutId);
+            isAiThinking = false;
+            if (sniperActive) toggleSniperMode(false);
+            if (gauntletPlacingMode) setGauntletPlacingMode(false);
+            setAdminPanelOpen(false);
+            selectedSquare = null;
+            legalMovesForSelected = [];
+            renderBoard();
+
+            nukeBusy = true;
+            playJupiterSequence(king.r, king.c, shooter, {
+                onHit: () => {
+                    engine.setPieceAt(king.r, king.c, null);
+                    engine.captured[shooter].push({ color: victim, type: 'k' });
+                    engine.lastMove = { from: { r: king.r, c: king.c }, to: { r: king.r, c: king.c } };
+                    spawnSniperBurst(king.r, king.c, '#ef4444', 44);
+                    sfx.play('capture');
+                    startFxLoop();
+                    renderBoard();
+                },
+                done: () => {
+                    nukeBusy = false;
+                    pendingNetFx = { kind: 'jupiter', r: king.r, c: king.c, color: shooter };
+                    updateUI(300);
+                }
+            });
+        }
+
         // Render Board
         function renderBoard() {
             chessboardEl.innerHTML = '';
@@ -3426,7 +3912,7 @@
                     const piece = engine.board[r][c];
                     if (piece) {
                         const pieceEl = document.createElement('div');
-                        pieceEl.className = `piece${piece.type === 'g' ? ' gauntlet-piece' : piece.type === 'j' ? ' gojo-piece' : piece.type === 't' ? ' tycoon-piece' : ''}`;
+                        pieceEl.className = `piece${piece.type === 'g' ? ' gauntlet-piece' : piece.type === 'j' ? ' gojo-piece' : piece.type === 't' ? ' tycoon-piece' : piece.type === 'x' ? ' bomber-piece' : ''}`;
                         pieceEl.innerHTML = getPieceSVG(piece.color, piece.type);
                         sqEl.appendChild(pieceEl);
                     }
@@ -3479,6 +3965,7 @@
                 { key: 'w-g', color: 'w', type: 'g', label: 'White Gauntlet' },
                 { key: 'w-j', color: 'w', type: 'j', label: 'White Gojo' },
                 { key: 'w-t', color: 'w', type: 't', label: 'White Tycoon' },
+                { key: 'w-x', color: 'w', type: 'x', label: 'White Bomber' },
                 { key: 'erase', kind: 'erase', label: 'Erase Piece' },
                 { key: 'b-k', color: 'b', type: 'k', label: 'Black King' },
                 { key: 'b-q', color: 'b', type: 'q', label: 'Black Queen' },
@@ -3488,7 +3975,8 @@
                 { key: 'b-p', color: 'b', type: 'p', label: 'Black Pawn' },
                 { key: 'b-g', color: 'b', type: 'g', label: 'Black Gauntlet' },
                 { key: 'b-j', color: 'b', type: 'j', label: 'Black Gojo' },
-                { key: 'b-t', color: 'b', type: 't', label: 'Black Tycoon' }
+                { key: 'b-t', color: 'b', type: 't', label: 'Black Tycoon' },
+                { key: 'b-x', color: 'b', type: 'x', label: 'Black Bomber' }
             ];
 
             for (const item of items) {
@@ -3569,6 +4057,21 @@
 
             selectedSquare = null;
             legalMovesForSelected = [];
+
+            // Killing a Bomber sets it off: the capturing piece and everything around the square die too
+            if (res.captured && res.captured.type === 'x') {
+                detonateBomb(move.to.r, move.to.c, res.captured.color);
+                const st = engine.getGameStatus();
+                if (st.state === 'gameover') {
+                    updateUI(1600);
+                    return;
+                }
+                updateUI();
+                if (gameMode === 'ai' && engine.turn !== playerSide && !isGameOver) {
+                    scheduleAiTurn();
+                }
+                return;
+            }
 
             if (res.isCheckmate) {
                 sfx.play('gameover');
@@ -3663,12 +4166,13 @@
                     return;
                 }
 
-                if (clickedPiece && (clickedPiece.type === 'g' || clickedPiece.type === 'j' || clickedPiece.type === 't') &&
+                if (clickedPiece && (clickedPiece.type === 'g' || clickedPiece.type === 'j' || clickedPiece.type === 't' || clickedPiece.type === 'x') &&
                     selectedSquare && selectedSquare.r === r && selectedSquare.c === c) {
                     selectedSquare = null;
                     legalMovesForSelected = [];
                     if (clickedPiece.type === 'g') triggerGauntletSnap(r, c);
                     else if (clickedPiece.type === 't') triggerTycoonNuke(r, c);
+                    else if (clickedPiece.type === 'x') triggerBomberDetonate(r, c);
                     else triggerHollowPurple(r, c);
                     return;
                 }
@@ -3689,6 +4193,7 @@
                         selectedSquare = null;
                         legalMovesForSelected = [];
                         sfx.play(targetExisting ? 'capture' : 'move');
+                        if (targetExisting && targetExisting.type === 'x') detonateBomb(r, c, targetExisting.color);
                         updateUI();
                         return;
                     }
@@ -3715,12 +4220,13 @@
             if ((gameMode === 'ai' || gameMode === 'online') && engine.turn !== playerSide) return;
 
             // Admin figures: first click selects (they move like a queen), second click on the same square activates the power
-            if (clickedPiece && (clickedPiece.type === 'g' || clickedPiece.type === 'j' || clickedPiece.type === 't') && clickedPiece.color === engine.turn &&
+            if (clickedPiece && (clickedPiece.type === 'g' || clickedPiece.type === 'j' || clickedPiece.type === 't' || clickedPiece.type === 'x') && clickedPiece.color === engine.turn &&
                 selectedSquare && selectedSquare.r === r && selectedSquare.c === c) {
                 selectedSquare = null;
                 legalMovesForSelected = [];
                 if (clickedPiece.type === 'g') triggerGauntletSnap(r, c);
                 else if (clickedPiece.type === 't') triggerTycoonNuke(r, c);
+                else if (clickedPiece.type === 'x') triggerBomberDetonate(r, c);
                 else triggerHollowPurple(r, c);
                 return;
             }
@@ -3744,6 +4250,7 @@
                 if (clickedPiece.type === 'g') showToast('🧤 Click the Gauntlet again to Snap — or move it like a queen', 2200);
                 if (clickedPiece.type === 'j') showToast('🟣 Click Gojo again for Hollow Purple — or move him like a queen', 2200);
                 if (clickedPiece.type === 't') showToast('☢️ Click the Tycoon again to NUKE — or move him like a queen', 2200);
+                if (clickedPiece.type === 'x') showToast('💣 Click the Bomber again to DETONATE — or move it like a queen', 2200);
             } else {
                 selectedSquare = null;
                 legalMovesForSelected = [];
@@ -3950,15 +4457,17 @@
             const str = serializeNetState();
             if (str === lastNetState) {
                 pendingNetFx = null;
+                pendingBombFx = null;
                 return;
             }
             lastNetState = str;
             try {
-                netConn.send({ t: 'state', s: str, fx: pendingNetFx, clk: { w: clocks.w, b: clocks.b }, init: clockSecondsInitial });
+                netConn.send({ t: 'state', s: str, fx: pendingNetFx, bomb: pendingBombFx, clk: { w: clocks.w, b: clocks.b }, init: clockSecondsInitial });
             } catch (err) {
                 netSetStatus('Failed to send move — connection lost?');
             }
             pendingNetFx = null;
+            pendingBombFx = null;
         }
 
         function applyNetState(str, meta) {
@@ -4014,10 +4523,19 @@
             if (netBusy || netQueue.length === 0) return;
             netBusy = true;
             const m = netQueue.shift();
-            const finish = () => {
+            const finishState = () => {
                 applyNetState(m.s, m);
                 netBusy = false;
                 netPump();
+            };
+            // Bomber explosions play over the old board, then the new state lands
+            const finish = () => {
+                if (m.bomb && m.bomb.centers && m.bomb.centers.length) {
+                    playBombFx(m.bomb.centers, (m.bomb.victims || []).map(v => ({ r: v.r, c: v.c })));
+                    setTimeout(finishState, 950);
+                } else {
+                    finishState();
+                }
             };
             const fx = m.fx;
             if (fx && fx.kind === 'hollow') triggerHollowPurple(fx.r, fx.c, { fxOnly: true, color: fx.color, done: finish });
@@ -4029,6 +4547,13 @@
                     spawnNukeDebris(enemies);
                     startFxLoop();
                     setTimeout(() => { nukeBusy = false; finish(); }, 700);
+                });
+            }
+            else if (fx && fx.kind === 'jupiter') {
+                nukeBusy = true;
+                playJupiterSequence(fx.r, fx.c, fx.color || 'w', {
+                    onHit: () => { spawnSniperBurst(fx.r, fx.c, '#ef4444', 44); startFxLoop(); },
+                    done: () => { nukeBusy = false; finish(); }
                 });
             }
             else if (fx && fx.kind === 'rook' && !rookAnimBusy) playRookOverlay(finish);
@@ -4116,12 +4641,49 @@
             netConn = null;
             netPeer = null;
             netRole = null;
+            netShowCode(null);
             netQueue = [];
             netBusy = false;
             lastNetState = '';
             netSetStatus('Not connected');
             chatReset();
             chatSyncState();
+        }
+
+        // Shows (or hides) the copyable room code box
+        function netShowCode(code) {
+            const row = document.getElementById('online-code-row');
+            if (!row) return;
+            document.getElementById('online-code-value').textContent = code || '';
+            row.classList.toggle('hidden', !code);
+        }
+
+        function netCopyCode() {
+            const code = (document.getElementById('online-code-value').textContent || '').trim();
+            if (!code) return;
+            const btn = document.getElementById('btn-online-copy');
+            const done = () => {
+                btn.textContent = '✓ Copied';
+                showToast('📋 Room code copied', 1600);
+                setTimeout(() => { btn.textContent = '📋 Copy'; }, 1600);
+            };
+            const fallback = () => {
+                const ta = document.createElement('textarea');
+                ta.value = code;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                let ok = false;
+                try { ok = document.execCommand('copy'); } catch (e) {}
+                ta.remove();
+                if (ok) done(); else showToast('Select the code and copy it manually (Ctrl+C)', 2600);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code).then(done, fallback);
+            } else {
+                fallback();
+            }
         }
 
         function netRandomCode() {
@@ -4131,11 +4693,31 @@
             return out;
         }
 
+        // STUN + TURN relays: without a relay, connections fail whenever either player is behind a strict
+        // router / mobile network / school or work Wi-Fi. (openrelay is a free public relay; swap in your own TURN
+        // credentials here if you ever need something more reliable.)
+        const NET_PEER_OPTS = {
+            debug: 0,
+            config: {
+                iceCandidatePoolSize: 4,
+                iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    { urls: 'stun:stun1.l.google.com:19302' },
+                    { urls: 'stun:global.stun.twilio.com:3478' },
+                    { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+                    { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
+                    { urls: 'turns:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
+                ]
+            }
+        };
+
         function netSetupConn(c) {
             netConn = c;
             c.on('open', () => {
+                if (c._abandoned) return;
                 playerSide = onlineSide;
                 flippedBoard = playerSide === 'b';
+                netShowCode(null);
                 netSetStatus(`Connected — you are ${playerSide === 'w' ? 'White' : 'Black'}`);
                 showToast('🌐 Opponent connected!', 2000);
                 chatAdd('sys', 'Opponent connected.');
@@ -4148,6 +4730,7 @@
             });
             c.on('data', netHandleData);
             c.on('close', () => {
+                if (c._abandoned) return;
                 if (netConn === c) {
                     netConn = null;
                     netSetStatus('Opponent disconnected.');
@@ -4156,7 +4739,14 @@
                     updateUI();
                 }
             });
-            c.on('error', () => netSetStatus('Connection error.'));
+            c.on('iceStateChanged', (s) => {
+                if (c._abandoned) return;
+                if (s === 'failed' && !c.open) netSetStatus('Connection failed — the network blocked the link. Retrying…');
+            });
+            c.on('error', (err) => {
+                if (c._abandoned) return;
+                netSetStatus(`Connection error${err && err.type ? ': ' + err.type : ''}.`);
+            });
         }
 
         function netCreateRoom() {
@@ -4167,12 +4757,19 @@
             netTeardown();
             netRole = 'host';
             onlineSide = 'w';
+            let reconnects = 0;
             const tryCreate = (attempt) => {
                 const code = netRandomCode();
-                const peer = new Peer('gmchess-' + code);
+                const peer = new Peer('gmchess-' + code, NET_PEER_OPTS);
                 netPeer = peer;
-                peer.on('open', () => {
+                const showCode = () => {
+                    if (netPeer !== peer || netConnected()) return;
                     netSetStatus(`Room code: ${code} — share it with your opponent and wait…`);
+                    netShowCode(code);
+                };
+                peer.on('open', () => {
+                    reconnects = 0;
+                    showCode();
                     updateUI();
                 });
                 peer.on('connection', (c) => {
@@ -4182,10 +4779,21 @@
                     }
                     netSetupConn(c);
                 });
+                // The signalling connection drops after a while on some networks: win it back so the code keeps working
+                peer.on('disconnected', () => {
+                    if (netPeer !== peer || peer.destroyed) return;
+                    if (reconnects++ < 20) {
+                        setTimeout(() => { try { if (netPeer === peer && !peer.destroyed) peer.reconnect(); } catch (e) {} }, 1500);
+                    }
+                });
                 peer.on('error', (err) => {
-                    if (err.type === 'unavailable-id' && attempt < 5) {
+                    if (netPeer !== peer) return;
+                    if (err.type === 'unavailable-id' && attempt < 8) {
                         try { peer.destroy(); } catch (e) {}
                         tryCreate(attempt + 1);
+                    } else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type) && reconnects++ < 20) {
+                        netSetStatus('Reconnecting to the room server…');
+                        setTimeout(() => { try { if (netPeer === peer && !peer.destroyed) peer.reconnect(); } catch (e) {} }, 2000);
                     } else {
                         netSetStatus(`Connection error: ${err.type}`);
                     }
@@ -4207,18 +4815,47 @@
             netTeardown();
             netRole = 'guest';
             onlineSide = 'b';
-            netSetStatus('Connecting…');
-            const peer = new Peer();
-            netPeer = peer;
-            peer.on('open', () => {
-                netSetupConn(peer.connect('gmchess-' + code, { reliable: true }));
-                setTimeout(() => {
-                    if (netPeer === peer && !netConnected()) netSetStatus('Could not reach that room — check the code and try again.');
-                }, 12000);
-            });
-            peer.on('error', (err) => {
-                netSetStatus(err.type === 'peer-unavailable' ? 'Room not found — check the code.' : `Connection error: ${err.type}`);
-            });
+            const MAX_TRIES = 4;
+            let attempt = 0;
+            const start = () => {
+                attempt++;
+                netSetStatus(attempt > 1 ? `Connecting… (try ${attempt}/${MAX_TRIES})` : 'Connecting…');
+                const peer = new Peer(undefined, NET_PEER_OPTS);
+                netPeer = peer;
+                let settled = false;
+                let conn = null;
+                const retry = (msg, maxTries = MAX_TRIES) => {
+                    if (settled || netPeer !== peer) return;
+                    settled = true;
+                    if (conn) { conn._abandoned = true; try { conn.close(); } catch (e) {} }
+                    try { peer.destroy(); } catch (e) {}
+                    if (attempt < maxTries) {
+                        setTimeout(() => { if (netRole === 'guest') start(); }, 1200);
+                    } else {
+                        netConn = null;
+                        netSetStatus(msg);
+                    }
+                };
+                peer.on('open', () => {
+                    conn = peer.connect('gmchess-' + code, { reliable: true });
+                    netSetupConn(conn);
+                    conn.on('open', () => { settled = true; });
+                    setTimeout(() => {
+                        if (netPeer === peer && !settled && !netConnected()) {
+                            retry('Could not reach that room — check the code and try again.');
+                        }
+                    }, 10000);
+                });
+                peer.on('error', (err) => {
+                    if (netPeer !== peer || settled) return;
+                    if (err.type === 'peer-unavailable') retry('Room not found — check the code.', 2);
+                    else retry(`Connection error: ${err.type}`);
+                });
+                peer.on('disconnected', () => {
+                    if (netPeer === peer && !settled && !netConnected()) retry('Lost the connection to the room server.');
+                });
+            };
+            start();
         }
 
         // Mode & Game Lifecycle
@@ -4303,6 +4940,10 @@
             const ACTIVE_T = 'btn-game px-2 py-2 rounded-xl bg-gradient-to-r from-orange-400 to-red-500 border border-orange-200 text-slate-950 font-bold text-xs flex items-center justify-center gap-1 ring-2 ring-orange-300';
             document.getElementById('btn-tycoon-w').className = on('t', 'w') ? ACTIVE_T : IDLE_T;
             document.getElementById('btn-tycoon-b').className = on('t', 'b') ? ACTIVE_T : IDLE_T;
+            const IDLE_X = 'btn-game px-2 py-2 rounded-xl bg-slate-950 hover:bg-red-950/90 border border-red-400/65 text-red-200 font-semibold text-xs flex items-center justify-center gap-1';
+            const ACTIVE_X = 'btn-game px-2 py-2 rounded-xl bg-gradient-to-r from-red-500 to-yellow-400 border border-red-200 text-slate-950 font-bold text-xs flex items-center justify-center gap-1 ring-2 ring-red-300';
+            document.getElementById('btn-bomber-w').className = on('x', 'w') ? ACTIVE_X : IDLE_X;
+            document.getElementById('btn-bomber-b').className = on('x', 'b') ? ACTIVE_X : IDLE_X;
             unequipBtn.classList.toggle('hidden', !gauntletPlacingMode);
             unequipBtn.classList.toggle('flex', gauntletPlacingMode);
         }
@@ -4377,7 +5018,6 @@
             }
             selectedSquare = null;
             legalMovesForSelected = [];
-            document.getElementById('moveall-hud').classList.toggle('hidden', !moveEverythingActive);
             document.getElementById('btn-move-everything').className = moveEverythingActive ? MOVEALL_ON : MOVEALL_IDLE;
             document.getElementById('btn-move-everything-label').textContent = moveEverythingActive ? 'Move Everything: ON' : 'Move Everything: OFF';
             renderBoard();
@@ -4397,6 +5037,7 @@
                 if (clicked && clicked.type === 'g') triggerGauntletSnap(r, c);
                 else if (clicked && clicked.type === 't') triggerTycoonNuke(r, c);
                 else if (clicked && clicked.type === 'j') triggerHollowPurple(r, c);
+                else if (clicked && clicked.type === 'x') triggerBomberDetonate(r, c);
                 else renderBoard();
                 return;
             }
@@ -4436,6 +5077,7 @@
                     selectedSquare = null;
                     legalMovesForSelected = [];
                     sfx.play(target ? 'capture' : 'move');
+                    if (target && target.type === 'x') detonateBomb(r, c, target.color);
                     updateUI();
 
                     const st = engine.getGameStatus();
@@ -4454,7 +5096,7 @@
             selectedSquare = clicked ? { r, c } : null;
             legalMovesForSelected = [];
             renderBoard();
-            if (clicked && (clicked.type === 'g' || clicked.type === 'j' || clicked.type === 't')) {
+            if (clicked && (clicked.type === 'g' || clicked.type === 'j' || clicked.type === 't' || clicked.type === 'x')) {
                 showToast('Click this piece again for its power — or click any square to move it', 2200);
             }
         }
@@ -4651,9 +5293,13 @@
         document.getElementById('btn-gojo-b').addEventListener('click', () => equipSpawnPiece('j', 'b'));
         document.getElementById('btn-tycoon-w').addEventListener('click', () => equipSpawnPiece('t', 'w'));
         document.getElementById('btn-tycoon-b').addEventListener('click', () => equipSpawnPiece('t', 'b'));
+        document.getElementById('btn-bomber-w').addEventListener('click', () => equipSpawnPiece('x', 'w'));
+        document.getElementById('btn-bomber-b').addEventListener('click', () => equipSpawnPiece('x', 'b'));
         document.getElementById('btn-the-rook').addEventListener('click', triggerTheRook);
+        document.getElementById('btn-jupiter').addEventListener('click', triggerJupiter);
         document.getElementById('btn-i-hate-chess').addEventListener('click', triggerHateChess);
         document.getElementById('btn-online-create').addEventListener('click', netCreateRoom);
+        document.getElementById('btn-online-copy').addEventListener('click', netCopyCode);
         document.getElementById('btn-online-join').addEventListener('click', () => netJoinRoom(document.getElementById('input-online-code').value));
         document.getElementById('input-online-code').addEventListener('keydown', (e) => {
             if (e.key === 'Enter') netJoinRoom(e.target.value);
@@ -4689,7 +5335,6 @@
         });
 
         document.getElementById('btn-move-everything').addEventListener('click', () => setMoveEverything(!moveEverythingActive));
-        document.getElementById('btn-moveall-off').addEventListener('click', () => setMoveEverything(false));
 
         document.getElementById('btn-corner-sniper').addEventListener('click', () => {
             if (gauntletPlacingMode) setGauntletPlacingMode(false);
